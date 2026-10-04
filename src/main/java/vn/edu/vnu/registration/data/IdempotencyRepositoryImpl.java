@@ -43,9 +43,13 @@ public class IdempotencyRepositoryImpl extends GenericRepositoryImpl implements 
     }
 
     @Override
-    public void completeKey(long studentId, String key, Outcome result) {
-        update("UPDATE idempotency_record SET state = 'COMPLETED', response_status = ?, response_body = ?::jsonb WHERE student_id = ? AND idempotency_key = ?",
-                result.status(), encode(result.body()), studentId, key);
+    public Object completeKey(long studentId, String key, Outcome result) {
+        String responseBody = first(query("""
+                UPDATE idempotency_record SET state = 'COMPLETED', response_status = ?, response_body = ?::jsonb
+                WHERE student_id = ? AND idempotency_key = ? RETURNING response_body
+                """, (rs, row) -> rs.getString("response_body"), result.status(), encode(result.body()), studentId, key))
+                .orElseThrow(() -> new IllegalStateException("Missing idempotency record"));
+        return decode(responseBody);
     }
 
     private Object decode(String data) {
