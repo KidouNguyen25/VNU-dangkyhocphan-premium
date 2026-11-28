@@ -1,0 +1,50 @@
+time="2026-11-26T11:10:29Z" level=warning msg="The test has generated metrics with 100057 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+
+     ✓ cancel status is 204
+
+     cancel_duration_ms...............: avg=2433.622676 min=4.645567  med=2360.721384 p(90)=4045.681876 p(95)=5158.367285 p(99)=6168.657149 max=8345.142943 count=17748
+     checks...........................: 100.00% 17748 out of 17748
+     data_received....................: 90 MB   263 kB/s
+     data_sent........................: 31 MB   91 kB/s
+     enroll_duration_ms...............: avg=2602.575941 min=6.2181    med=2460.026894 p(90)=4274.677733 p(95)=5425.267945 p(99)=6276.843887 max=8033.880932 count=20236
+   ✗ enroll_time_to_201_ms............: avg=2485.17287  min=6         med=2405        p(90)=3839        p(95)=5269        p(99)=6250        max=8035        count=17759
+     http_req_blocked.................: avg=15.44ms     min=1.97µs    med=7.37µs      p(90)=19.06µs     p(95)=356.69µs    p(99)=431.6ms     max=2.44s       count=83453
+     ✓ { phase:rush }.................: avg=16ms        min=1.97µs    med=7.26µs      p(90)=12.9µs      p(95)=26.72µs     p(99)=440.86ms    max=2.44s       count=80453
+     http_req_connecting..............: avg=15.37ms     min=0s        med=0s          p(90)=0s          p(95)=234.35µs    p(99)=429.68ms    max=2.44s       count=83453
+     http_req_duration................: avg=2.34s       min=1ms       med=2.35s       p(90)=3.72s       p(95)=4.75s       p(99)=6s          max=8.34s       count=83453
+       { expected_response:true }.....: avg=2.34s       min=1ms       med=2.35s       p(90)=3.72s       p(95)=4.75s       p(99)=6s          max=8.34s       count=83453
+     ✓ { phase:rush,method:DELETE }...: avg=2.43s       min=4.64ms    med=2.36s       p(90)=4.04s       p(95)=5.15s       p(99)=6.16s       max=8.34s       count=17748
+     ✓ { phase:rush,method:GET }......: avg=2.33s       min=1ms       med=2.34s       p(90)=3.5s        p(95)=4.24s       p(99)=5.63s       max=7.81s       count=40472
+     ✓ { phase:rush,method:POST }.....: avg=2.6s        min=5.28ms    med=2.45s       p(90)=4.33s       p(95)=5.42s       p(99)=6.27s       max=8.03s       count=22233
+     ✗ { phase:rush }.................: avg=2.42s       min=1ms       med=2.37s       p(90)=3.77s       p(95)=4.82s       p(99)=6.03s       max=8.34s       count=80453
+     http_req_failed..................: 0.00%   0 out of 83453
+     ✓ { phase:rush }.................: 0.00%   0 out of 80453
+     http_req_receiving...............: avg=1.07ms      min=19.37µs   med=77.49µs     p(90)=996.07µs    p(95)=2.73ms      p(99)=13.89ms     max=378.33ms    count=83453
+     http_req_sending.................: avg=678.01µs    min=7.06µs    med=24.6µs      p(90)=111.16µs    p(95)=481.07µs    p(99)=22.07ms     max=326.02ms    count=83453
+     http_req_tls_handshaking.........: avg=0s          min=0s        med=0s          p(90)=0s          p(95)=0s          p(99)=0s          max=0s          count=83453
+     http_req_waiting.................: avg=2.34s       min=874.77µs  med=2.35s       p(90)=3.72s       p(95)=4.75s       p(99)=6s          max=8.34s       count=83453
+     http_reqs........................: 83453   244.153725/s
+     ✓ { phase:rush }.................: 80453   235.376794/s
+     ✓ { status:0 }...................: 0       0/s
+     ✓ { status:201 }.................: 19513   57.088081/s
+     ✓ { status:409 }.................: 2720    7.95775/s
+     ✓ { status:422 }.................: 0       0/s
+     ✓ { status:429 }.................: 0       0/s
+     ✓ { status:500 }.................: 0       0/s
+     ✓ { status:502 }.................: 0       0/s
+     ✓ { status:503 }.................: 0       0/s
+     ✓ { status:504 }.................: 0       0/s
+     idempotent_replays...............: 1997    5.84251/s
+     iteration_duration...............: avg=30.23s      min=2.01s     med=12.02s      p(90)=1m37s       p(95)=3m2s        p(99)=4m9s        max=4m31s       count=20168
+     iterations.......................: 20168   59.004378/s
+     login_duration_ms................: avg=94.732626   min=90.571618 med=93.521651   p(90)=96.910374   p(95)=98.210033   p(99)=102.811483  max=1690.706026 count=3000 
+   ✓ login_time_to_token_ms...........: avg=95.646667   min=91        med=94          p(90)=98          p(95)=99          p(99)=104         max=2052        count=3000 
+     rejected.........................: 0       0/s
+     ✓ { group:login }................: 0       0/s
+     ✓ { group:read }.................: 0       0/s
+     ✓ { group:write }................: 0       0/s
+   ✓ replay_mismatch..................: 0       0/s
+     vus..............................: 3       min=0              max=3000
+     vus_max..........................: 3000    min=2551           max=3000
+
+time="2026-11-26T11:10:57Z" level=error msg="thresholds on metrics 'enroll_time_to_201_ms, http_req_duration{phase:rush}' have been crossed"

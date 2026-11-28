@@ -83,6 +83,8 @@ Trả đợt `OPEN` hiện tại và giờ máy chủ. Không có tham số truy
 
 `registration` là `null` khi không có đợt nào đang `OPEN`. Phản hồi có `ETag`; gửi `If-None-Match` khớp thì nhận 304. Header `X-Server-Time` luôn có giờ hiện tại.
 
+Khi `READ_CACHE_TTL_MS` lớn hơn 0, thông tin đợt đăng ký có thể cũ tối đa khoảng 1 giây (theo TTL cấu hình).
+
 ### 3.4 `GET /sections`
 
 Tra cứu lớp học phần, phân trang theo cursor.
@@ -112,6 +114,8 @@ Phản hồi 200:
 ```
 
 `nextCursor` là `null` ở trang cuối. `availableSeats` chỉ để hiển thị; hệ thống không dùng nó để quyết định đăng ký. Hỗ trợ `ETag` và 304.
+
+Khi `READ_CACHE_TTL_MS` lớn hơn 0, thông tin lớp học phần và số chỗ có thể cũ tối đa khoảng 1 giây (theo TTL cấu hình).
 
 ### 3.5 `GET /enrollments`
 
@@ -269,3 +273,8 @@ curl -s -X POST http://127.0.0.1:8080/api/v1/enrollments \
 curl -s -X DELETE http://127.0.0.1:8080/api/v1/enrollments/101 \
   -H "Authorization: Bearer $TOKEN"
 ```
+
+## Admission control
+
+Khi máy chủ bận và đã đạt giới hạn xử lý đồng thời, bất kỳ endpoint nào cũng có thể trả về HTTP 429 cùng header Retry-After. Hãy đợi khoảng thời gian được chỉ định rồi gửi lại yêu cầu.
+Thông tin số chỗ của lớp và đợt đăng ký có thể cũ tối đa 1 giây do bộ nhớ đệm đọc.

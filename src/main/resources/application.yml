@@ -2,6 +2,9 @@ server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8080}
   forward-headers-strategy: none
+  tomcat:
+    max-connections: ${SERVER_TOMCAT_MAX_CONNECTIONS:20000}
+    accept-count: ${SERVER_TOMCAT_ACCEPT_COUNT:1000}
   error:
     include-message: never
     include-stacktrace: never
@@ -38,6 +41,12 @@ app:
     ip: ${RATE_LIMIT_IP:600}
     account: ${RATE_LIMIT_ACCOUNT:120}
     login: ${RATE_LIMIT_LOGIN:10}
+  admission:
+    login: ${ADMIT_LOGIN:0}
+    write: ${ADMIT_WRITE:0}
+    read: ${ADMIT_READ:0}
+  cache:
+    ttl-ms: ${READ_CACHE_TTL_MS:0}
 logging:
   level:
     org.springframework.web: INFO
