@@ -1,0 +1,3 @@
+Loại lượt,Biến thể,VU,Dòng log,Số lần
+run,B-off,10000,internalFailure=CannotCreateTransactionException,1
+run,B-off,10000,databaseFailure=CannotGetJdbcConnectionException,1
