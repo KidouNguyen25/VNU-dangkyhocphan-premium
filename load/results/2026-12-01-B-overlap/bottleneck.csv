@@ -1,0 +1,2 @@
+vus,rps,enroll_201_per_s,in_flight,p95_ms,java_cpu,pg_cpu,k6_cpu,sys_cpu,pg_active_mean,lock_wait_mean,lock_wait_max,enroll_api_ms,enroll_db_ms,read_api_ms,read_db_ms,cache_hit_pct,k6_rss_peak_mb
+3000,130.8,21.5,1745.6,60599.7,347.0,19.4,11.4,97.5,1.6,1.2,11.0,475.2,40.3,150.2,84.2,100.0,1022.2

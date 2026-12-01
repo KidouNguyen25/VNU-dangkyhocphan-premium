@@ -1,0 +1,45 @@
+
+     ✗ has accessToken
+      ↳  68% — ✓ 1423 / ✗ 640
+
+     checks...........................: 68.97% 1423 out of 2063
+     data_received....................: 4.4 MB 67 kB/s
+     data_sent........................: 1.6 MB 25 kB/s
+     http_req_blocked.................: avg=49.54µs     min=3.37µs   med=10.08µs    p(90)=25.74µs    p(95)=298.72µs   p(99)=805.4µs    max=8ms        count=8481
+     ✓ { phase:rush }.................: avg=0s          min=0s       med=0s         p(90)=0s         p(95)=0s         p(99)=0s         max=0s         count=0   
+     http_req_connecting..............: avg=28.99µs     min=0s       med=0s         p(90)=0s         p(95)=202.84µs   p(99)=597.03µs   max=7.72ms     count=8481
+     http_req_duration................: avg=22.13ms     min=339.08µs med=1.56ms     p(90)=119.65ms   p(95)=126.86ms   p(99)=143.68ms   max=249.73ms   count=8481
+       { expected_response:true }.....: avg=22.13ms     min=339.08µs med=1.56ms     p(90)=119.65ms   p(95)=126.86ms   p(99)=143.68ms   max=249.73ms   count=8481
+     ✓ { phase:rush,method:DELETE }...: avg=0s          min=0s       med=0s         p(90)=0s         p(95)=0s         p(99)=0s         max=0s         count=0   
+     ✓ { phase:rush,method:GET }......: avg=0s          min=0s       med=0s         p(90)=0s         p(95)=0s         p(99)=0s         max=0s         count=0   
+     ✓ { phase:rush,method:POST }.....: avg=0s          min=0s       med=0s         p(90)=0s         p(95)=0s         p(99)=0s         max=0s         count=0   
+     ✓ { phase:rush }.................: avg=0s          min=0s       med=0s         p(90)=0s         p(95)=0s         p(99)=0s         max=0s         count=0   
+   ✓ http_req_failed..................: 0.00%  0 out of 8481
+     ✓ { phase:rush }.................: 0.00%  0 out of 0
+     http_req_receiving...............: avg=193.01µs    min=28.09µs  med=100.55µs   p(90)=397.52µs   p(95)=550.77µs   p(99)=1.63ms     max=6.52ms     count=8481
+     http_req_sending.................: avg=57.51µs     min=12.17µs  med=38.47µs    p(90)=86.21µs    p(95)=126.51µs   p(99)=318.31µs   max=3.47ms     count=8481
+     http_req_tls_handshaking.........: avg=0s          min=0s       med=0s         p(90)=0s         p(95)=0s         p(99)=0s         max=0s         count=8481
+     http_req_waiting.................: avg=21.88ms     min=263.56µs med=1.36ms     p(90)=119.17ms   p(95)=126.38ms   p(99)=143.15ms   max=248.92ms   count=8481
+     http_reqs........................: 8481   130.65511/s
+     ✓ { phase:rush }.................: 0      0/s
+     ✓ { status:0 }...................: 0      0/s
+     ✓ { status:201 }.................: 0      0/s
+     ✓ { status:409 }.................: 0      0/s
+     ✓ { status:422 }.................: 0      0/s
+     ✓ { status:429 }.................: 7058   108.732905/s
+     ✓ { status:500 }.................: 0      0/s
+     ✓ { status:502 }.................: 0      0/s
+     ✓ { status:503 }.................: 0      0/s
+     ✓ { status:504 }.................: 0      0/s
+     iteration_duration...............: avg=10.63s      min=1.09s    med=11.32s     p(90)=18.89s     p(95)=19.18s     p(99)=19.69s     max=20.39s     count=2025
+     iterations.......................: 2025   31.196392/s
+     login_duration_ms................: avg=85.354404   min=0.379813 med=115.889461 p(90)=134.501919 p(95)=141.455385 p(99)=166.515555 max=249.732801 count=2063
+   ✗ login_time_to_token_ms...........: avg=6204.915671 min=99       med=4026       p(90)=14560      p(95)=17196.2    p(99)=18341.72   max=19299      count=1423
+     rejected.........................: 7058   108.732905/s
+     ✓ { group:login }................: 7058   108.732905/s
+     ✓ { group:read }.................: 0      0/s
+     ✓ { group:write }................: 0      0/s
+     vus..............................: 1      min=1            max=500
+     vus_max..........................: 500    min=500          max=500
+
+time="2026-12-01T12:23:13Z" level=error msg="thresholds on metrics 'login_time_to_token_ms' have been crossed"

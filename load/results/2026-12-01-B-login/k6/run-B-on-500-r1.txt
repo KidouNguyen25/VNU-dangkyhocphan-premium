@@ -1,0 +1,45 @@
+
+     ✗ has accessToken
+      ↳  70% — ✓ 1462 / ✗ 604
+
+     checks...........................: 70.76% 1462 out of 2066
+     data_received....................: 4.4 MB 67 kB/s
+     data_sent........................: 1.6 MB 25 kB/s
+     http_req_blocked.................: avg=44.58µs     min=3.44µs   med=9.68µs     p(90)=22.54µs    p(95)=298.16µs   p(99)=735µs      max=7.28ms     count=8482
+     ✓ { phase:rush }.................: avg=0s          min=0s       med=0s         p(90)=0s         p(95)=0s         p(99)=0s         max=0s         count=0   
+     http_req_connecting..............: avg=24.93µs     min=0s       med=0s         p(90)=0s         p(95)=200.42µs   p(99)=558.81µs   max=7.12ms     count=8482
+     http_req_duration................: avg=21.99ms     min=434.07µs med=1.45ms     p(90)=117.81ms   p(95)=124.93ms   p(99)=137.73ms   max=239.33ms   count=8482
+       { expected_response:true }.....: avg=21.99ms     min=434.07µs med=1.45ms     p(90)=117.81ms   p(95)=124.93ms   p(99)=137.73ms   max=239.33ms   count=8482
+     ✓ { phase:rush,method:DELETE }...: avg=0s          min=0s       med=0s         p(90)=0s         p(95)=0s         p(99)=0s         max=0s         count=0   
+     ✓ { phase:rush,method:GET }......: avg=0s          min=0s       med=0s         p(90)=0s         p(95)=0s         p(99)=0s         max=0s         count=0   
+     ✓ { phase:rush,method:POST }.....: avg=0s          min=0s       med=0s         p(90)=0s         p(95)=0s         p(99)=0s         max=0s         count=0   
+     ✓ { phase:rush }.................: avg=0s          min=0s       med=0s         p(90)=0s         p(95)=0s         p(99)=0s         max=0s         count=0   
+   ✓ http_req_failed..................: 0.00%  0 out of 8482
+     ✓ { phase:rush }.................: 0.00%  0 out of 0
+     http_req_receiving...............: avg=181.06µs    min=25.7µs   med=96.2µs     p(90)=385.27µs   p(95)=517.29µs   p(99)=1.46ms     max=3.87ms     count=8482
+     http_req_sending.................: avg=53.8µs      min=10.16µs  med=36.38µs    p(90)=79.07µs    p(95)=115.62µs   p(99)=304.16µs   max=3.28ms     count=8482
+     http_req_tls_handshaking.........: avg=0s          min=0s       med=0s         p(90)=0s         p(95)=0s         p(99)=0s         max=0s         count=8482
+     http_req_waiting.................: avg=21.75ms     min=309.06µs med=1.26ms     p(90)=117.33ms   p(95)=124.53ms   p(99)=137.28ms   max=239.11ms   count=8482
+     http_reqs........................: 8482   130.650715/s
+     ✓ { phase:rush }.................: 0      0/s
+     ✓ { status:0 }...................: 0      0/s
+     ✓ { status:201 }.................: 0      0/s
+     ✓ { status:409 }.................: 0      0/s
+     ✓ { status:422 }.................: 0      0/s
+     ✓ { status:429 }.................: 7020   108.131103/s
+     ✓ { status:500 }.................: 0      0/s
+     ✓ { status:502 }.................: 0      0/s
+     ✓ { status:503 }.................: 0      0/s
+     ✓ { status:504 }.................: 0      0/s
+     iteration_duration...............: avg=10.54s      min=1.09s    med=11.23s     p(90)=18.97s     p(95)=19.27s     p(99)=19.84s     max=20.51s     count=2024
+     iterations.......................: 2024   31.176261/s
+     login_duration_ms................: avg=85.248679   min=0.434077 med=113.149915 p(90)=131.349907 p(95)=136.581537 p(99)=156.516307 max=239.330361 count=2066
+   ✗ login_time_to_token_ms...........: avg=6366.119015 min=97       med=4040.5     p(90)=14979.8    p(95)=17462.55   p(99)=18390.34   max=19167      count=1462
+     rejected.........................: 7020   108.131103/s
+     ✓ { group:login }................: 7020   108.131103/s
+     ✓ { group:read }.................: 0      0/s
+     ✓ { group:write }................: 0      0/s
+     vus..............................: 1      min=1            max=500
+     vus_max..........................: 500    min=500          max=500
+
+time="2026-12-01T12:16:26Z" level=error msg="thresholds on metrics 'login_time_to_token_ms' have been crossed"

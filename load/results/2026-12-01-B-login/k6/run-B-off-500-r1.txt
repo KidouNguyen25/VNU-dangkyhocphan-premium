@@ -1,0 +1,44 @@
+
+     ✓ has accessToken
+
+     checks...........................: 100.00% 1712 out of 1712
+     data_received....................: 1.1 MB  16 kB/s
+     data_sent........................: 387 kB  6.0 kB/s
+     http_req_blocked.................: avg=5.11ms       min=3.38µs   med=9.09µs       p(90)=4.5ms        p(95)=34.91ms      p(99)=122.17ms     max=205.56ms     count=1712
+     ✓ { phase:rush }.................: avg=0s           min=0s       med=0s           p(90)=0s           p(95)=0s           p(99)=0s           max=0s           count=0   
+     http_req_connecting..............: avg=4.66ms       min=0s       med=0s           p(90)=3.87ms       p(95)=30.67ms      p(99)=111.79ms     max=202.5ms      count=1712
+     http_req_duration................: avg=11.73s       min=98.02ms  med=14.09s       p(90)=15.57s       p(95)=15.76s       p(99)=16.05s       max=16.4s        count=1712
+       { expected_response:true }.....: avg=11.73s       min=98.02ms  med=14.09s       p(90)=15.57s       p(95)=15.76s       p(99)=16.05s       max=16.4s        count=1712
+     ✓ { phase:rush,method:DELETE }...: avg=0s           min=0s       med=0s           p(90)=0s           p(95)=0s           p(99)=0s           max=0s           count=0   
+     ✓ { phase:rush,method:GET }......: avg=0s           min=0s       med=0s           p(90)=0s           p(95)=0s           p(99)=0s           max=0s           count=0   
+     ✓ { phase:rush,method:POST }.....: avg=0s           min=0s       med=0s           p(90)=0s           p(95)=0s           p(99)=0s           max=0s           count=0   
+     ✓ { phase:rush }.................: avg=0s           min=0s       med=0s           p(90)=0s           p(95)=0s           p(99)=0s           max=0s           count=0   
+   ✓ http_req_failed..................: 0.00%   0 out of 1712
+     ✓ { phase:rush }.................: 0.00%   0 out of 0
+     http_req_receiving...............: avg=12.17ms      min=28.85µs  med=106.18µs     p(90)=15.16ms      p(95)=106.17ms     p(99)=175.49ms     max=468.15ms     count=1712
+     http_req_sending.................: avg=664.6µs      min=10.66µs  med=32.51µs      p(90)=121.84µs     p(95)=163.74µs     p(99)=1.45ms       max=157.5ms      count=1712
+     http_req_tls_handshaking.........: avg=0s           min=0s       med=0s           p(90)=0s           p(95)=0s           p(99)=0s           max=0s           count=1712
+     http_req_waiting.................: avg=11.72s       min=96.96ms  med=14.05s       p(90)=15.56s       p(95)=15.75s       p(99)=16.02s       max=16.4s        count=1712
+     http_reqs........................: 1712    26.374295/s
+     ✓ { phase:rush }.................: 0       0/s
+     ✓ { status:0 }...................: 0       0/s
+     ✓ { status:201 }.................: 0       0/s
+     ✓ { status:409 }.................: 0       0/s
+     ✓ { status:422 }.................: 0       0/s
+     ✓ { status:429 }.................: 0       0/s
+     ✓ { status:500 }.................: 0       0/s
+     ✓ { status:502 }.................: 0       0/s
+     ✓ { status:503 }.................: 0       0/s
+     ✓ { status:504 }.................: 0       0/s
+     iteration_duration...............: avg=12.73s       min=1.1s     med=15.11s       p(90)=16.61s       p(95)=16.8s        p(99)=17.1s        max=17.42s       count=1656
+     iterations.......................: 1656    25.511584/s
+     login_duration_ms................: avg=11733.486883 min=98.02221 med=14093.875413 p(90)=15578.111656 p(95)=15769.870643 p(99)=16050.136215 max=16403.252444 count=1712
+   ✗ login_time_to_token_ms...........: avg=11739.834696 min=100      med=14094.5      p(90)=15578.9      p(95)=15771.9      p(99)=16050.13     max=16403        count=1712
+     rejected.........................: 0       0/s
+     ✓ { group:login }................: 0       0/s
+     ✓ { group:read }.................: 0       0/s
+     ✓ { group:write }................: 0       0/s
+     vus..............................: 5       min=5            max=500
+     vus_max..........................: 500     min=500          max=500
+
+time="2026-12-01T12:14:40Z" level=error msg="thresholds on metrics 'login_time_to_token_ms' have been crossed"
