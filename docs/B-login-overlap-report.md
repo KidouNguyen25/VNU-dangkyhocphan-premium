@@ -10,10 +10,12 @@ Máy Kaggle có `4` vCPU và `31,3` GB RAM; backend chạy OpenJDK `21.0.12.1`, 
 
 ### Kết quả ở 500 VU
 
-| Cấu hình | Đăng nhập/s | Token p50 (ms) | Token p95 (ms) | Bị từ chối (%) | Lỗi (%) | 5xx | Không phản hồi | CPU Java (%) | Bất biến |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| B-off | 26,2 (25,5–26,4) | 13914,0 (12932,0–14094,5) | 16185,1 (15771,9–17876,0) | 0,0 (0,0–0,0) | 0,0 (0,0–0,0) | 0,0 (0,0–0,0) | 0,0 (0,0–0,0) | 385,4 | PASS |
-| B-on | 22,4 (21,9–22,5) | 4040,5 (4026,0–4115,0) | 17358,0 (17196,2–17462,6) | 82,8 (82,8–83,2) | 0,0 (0,0–0,0) | 0,0 (0,0–0,0) | 0,0 (0,0–0,0) | - | PASS |
+| Cấu hình | Đăng nhập/s | Token p50 (ms) | Token p95 (ms) | Bị từ chối (%) | Login thành công | Login bỏ cuộc | Tỷ lệ bỏ cuộc (%) | Lỗi (%) | 5xx | Không phản hồi | CPU Java (%) | Bất biến |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| B-off | 26,2 (25,5–26,4) | 13914,0 (12932,0–14094,5) | 16185,1 (15771,9–17876,0) | 0,0 (0,0–0,0) | 1705 (1660–1712) | 0 (0–0) | 0,0 (0,0–0,0) | 0,0 (0,0–0,0) | 0,0 (0,0–0,0) | 0,0 (0,0–0,0) | 385,4 | PASS |
+| B-on | 22,4 (21,9–22,5) | 4040,5 (4026,0–4115,0) | 17358,0 (17196,2–17462,6) | 82,8 (82,8–83,2) | 1456 (1423–1462) | 624 (604–640) | 30,0 (29,2–31,0) | 0,0 (0,0–0,0) | 0,0 (0,0–0,0) | 0,0 (0,0–0,0) | - | PASS |
+
+`Tỷ lệ bỏ cuộc (%) = checks.fails / (checks.passes + checks.fails) × 100`, tính theo từng lần chạy rồi lấy trung vị (nhỏ nhất–lớn nhất). `Login thành công` lấy từ `logins` trong `runs.csv` và bằng `checks.passes`; `Login bỏ cuộc` lấy từ `checks.fails` trong `k6/*.json`.
 
 `CPU Java (%)` của `B-on` ghi `-` vì bảng điểm nghẽn trong `tables.md` chỉ ghi biến thể mốc `B-off`.
 
@@ -36,9 +38,11 @@ Bảng cộng 3 lần ghi `0` cho `5xx` và `Không phản hồi` ở cả `B-of
 | Bị từ chối (%) | 0,0 (0,0–0,0) | 82,8 (82,8–83,2) | - | 0,5 | tham khảo |
 | CPU PostgreSQL (%) | 1,8 (1,8–1,9) | 1,4 (1,3–1,4) | -25,7% | 0,1 | tham khảo |
 
+`Token p50` (và `Token p95`) chỉ ghi nhận lượt login thành công (`200`). Ở `B-on`, có `624 (604–640)` lượt (`30,0 (29,2–31,0)%`) bỏ cuộc sau `6` lần bị `429`, không có trong `Token p50` và không bị tính vào `Lỗi (%)` (`429` không coi là lỗi). Vì vậy `Token p50` không dùng để kết luận.
+
 ### Nhận xét và quyết định
 
-Ở 500 VU, B-on làm `Đăng nhập/s` giảm `-14,5%` từ `26,2 (25,5–26,4)` xuống `22,4 (21,9–22,5)` (`kém hơn`). `Token p50` giảm `-71,0%` từ `13914,0` xuống `4040,5` ms (`tốt hơn`), nhưng `Token p95` là `17358,0 (17196,2–17462,6)` ms so với `16185,1 (15771,9–17876,0)` ms (`+7,2%`, `trong sai lệch`). Tỷ lệ bị từ chối `429` là `82,8 (82,8–83,2)%` (khi `B-off` là `0,0%`).
+Ở 500 VU, chỉ số dùng được để so sánh là số `Login thành công` trong cùng thời lượng đo (`64,9–65,0` giây): `B-on` có `1456 (1423–1462)` so với `1705 (1660–1712)` của `B-off`, tương ứng `Đăng nhập/s` giảm `-14,5%` (`kém hơn`). `Token p95` là `17358,0 (17196,2–17462,6)` ms so với `16185,1 (15771,9–17876,0)` ms (`+7,2%`, `trong sai lệch`). `Tỷ lệ bỏ cuộc (%)` ở `B-on` là `30,0 (29,2–31,0)%`, cùng với `82,8 (82,8–83,2)%` request bị từ chối `429`; ở `B-off`, hai chỉ số này là `0,0 (0,0–0,0)%`. `Token p50` chỉ ghi nhận lượt login thành công (`200`) nên không dùng để kết luận.
 
 `req/s` tăng `+398,1%` và `p95` request đơn giảm `-99,2%` chủ yếu do phản hồi `429` trả nhanh; `429` được `auth.js` đếm vào `rejected` và thử lại tối đa `5` lần, không tính là lỗi. `Lỗi (%)` là `0,0%`, `5xx` và `Không phản hồi` đều `0`, `Bất biến` `PASS`.
 
@@ -69,6 +73,15 @@ Máy Kaggle có `4` vCPU và `31,3` GB RAM; backend chạy OpenJDK `21.0.12.1`, 
 
 `Không phản hồi` lấy từ bảng so sánh với mốc B-off; bảng cộng 3 lần ghi `3120,0` cho `B-off` và `0,0` cho `B-on`.
 
+#### Độ phủ login và tổng đăng ký ở 3000 VU
+
+| Cấu hình | VU có token / 3000 | VU chưa có token | Lượt gọi login | Login bị 429 | Enroll 201 (tổng) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| B-off | 2785 (2726–2882) — 92,8% (90,9–96,1%) | 215 (118–274) — 7,2% (3,9–9,1%) | 3117 (3112–3134) | 0 (0–0) | 1964 (1349–2334) |
+| B-on | 1429 (1395–1473) — 47,6% (46,5–49,1%) | 1571 (1527–1605) — 52,4% (50,9–53,5%) | 11073 (10957–11115) | 63561 (62439–64087) | 13178 (13152–14158) |
+
+`% VU có token = logins / 3000 × 100`; `VU chưa có token = 3000 - logins`; `% VU chưa có token = (3000 - logins) / 3000 × 100`. Các tỷ lệ được tính theo từng lần chạy rồi lấy trung vị (nhỏ nhất–lớn nhất). Nguồn: `runs.csv` và `k6/*.json`; `Lượt gọi login = login_duration_ms.count`, `Login bị 429 = rejected_login`, `Enroll 201 (tổng) = enroll_201`.
+
 ### So với B-off
 
 | Chỉ số | Mốc (B-off) | B-on | Thay đổi (%) | Sai lệch | Kết luận |
@@ -89,15 +102,23 @@ Máy Kaggle có `4` vCPU và `31,3` GB RAM; backend chạy OpenJDK `21.0.12.1`, 
 | Tỷ lệ 201 (%) | 61,2 (59,3–61,5) | 99,7 (99,7–100,0) | +63,1% | 2,1 | tham khảo |
 | Bị từ chối (%) | 0,0 (0,0–0,0) | 61,1 (59,7–61,3) | - | 1,6 | tham khảo |
 
+### Cách đọc số liệu
+
+(a) `full_scenario.js` chạy theo thời lượng cố định: `30s` (`LOGIN_WINDOW_S`) + `60s` + `30s`, `gracefulRampDown` `10s`; mỗi VU login 1 lần, nếu `login()` trả `null` thì `sleep(1)` rồi thử lại ở vòng lặp sau. `measured_s` là `91,8 (91,6–91,8)` giây ở `B-off` và `99,6 (99,4–99,8)` giây ở `B-on`. Kết thúc test, `B-on` vẫn còn `1571 (1527–1605)` VU chưa có token (`52,4% (50,9–53,5%)`), nghĩa là số liệu bị cắt cụt chứ không phải login chỉ chậm hơn.
+
+(b) Cột `Đăng nhập/s` trong bảng do notebook tính bằng `logins / 30 s` (cell 6, hàm `run_once`), không phải tốc độ login thật vì login rải khắp lượt chạy; vì `3000 / 30 = 100`, trị số này bằng đúng `% VU có token` (`92,8` ↔ `92,8%`, `47,6` ↔ `47,6%`), cao hơn nhiều so với năng lực bcrypt đo ở `B-login` (`26,2` login/s).
+
+(c) Mỗi VU đăng ký thành công (`201`) sẽ hủy (`DELETE`) rồi lặp lại nên tổng `enroll_201` của `B-on` (`13178 (13152–14158)`) vượt xa `2332` chỗ được seed. `Enroll-201/s` đo tốc độ quay vòng chỗ của các VU đã login, không phải số sinh viên được phục vụ.
+
 ### Nhận xét và quyết định
 
-Áp tiêu chí giữ B ở dòng 35 của [docs/B-rush-report.md](B-rush-report.md) (*enroll-201/s không thấp hơn, đồng thời p95 enrollment và rush tốt hơn*), ở kịch bản B-overlap, `B-on` (`ADMIT_LOGIN=3`, `ADMIT_WRITE=48`, `ADMIT_READ=32`) **ĐẠT tiêu chí giữ B**:
+Về mặt trị số, `B-on` thỏa ba chỉ tiêu ở dòng 35 của [docs/B-rush-report.md](B-rush-report.md) (*enroll-201/s không thấp hơn, đồng thời p95 enrollment và rush tốt hơn*): `Enroll-201/s` tăng `+515,7%` từ `21,5 (14,7–25,4)` lên `132,1 (132,0–142,4)`; `Tới 201 p95 (ms)` giảm `-39,7%` từ `5955,4 (4958,0–6899,6)` xuống `3591,4 (3519,0–3676,0)`; `Rush p95 (ms)` (`p95 (ms)`) giảm `-99,4%` từ `60599,7 (59272,5–60724,2)` xuống `389,3 (349,1–406,8)` — tất cả theo bảng `So với B-off`. Tuy nhiên, tiêu chí này không bắt được việc `1571 (1527–1605)` trên `3000` VU (`52,4% (50,9–53,5%)`) không vào được hệ thống trong thời gian đo, nên **chưa thể kết luận `B-on` tốt hơn cho người dùng ở kịch bản overlap**.
 
-- `Enroll-201/s`: tăng `+515,7%` từ `21,5 (14,7–25,4)` lên `132,1 (132,0–142,4)` (`tốt hơn`).
-- `Tới 201 p95 (ms)`: giảm `-39,7%` từ `5955,4 (4958,0–6899,6)` xuống `3591,4 (3519,0–3676,0)` (`tốt hơn`).
-- `Rush p95 (ms)` (`p95 (ms)`): giảm `-99,4%` từ `60599,7 (59272,5–60724,2)` xuống `389,3 (349,1–406,8)` (`tốt hơn`), và `p99 (ms)` giảm `-99,0%` từ `60878,4` xuống `598,9` (`tốt hơn`).
+Đánh đổi giữa `B-on` và `B-off` trong kịch bản này: `B-on` giữ cho nhóm VU đã đăng nhập (`1429 (1395–1473)` trên `3000` VU) có độ trễ thấp (`Rush p95 = 389,3 ms`, `Tới 201 p95 = 3591,4 ms`) và `0,0%` lỗi / `0,0` không phản hồi, bằng cách chặn khoảng một nửa số VU ở bước login (`63561 (62439–64087)` lượt bị `429`, `Bị từ chối = 61,1%`). `B-off` cho gần hết VU đăng nhập được (`2785 (2726–2882)` trên `3000` VU, `92,8%`), nhưng `Rush p95` là `60599,7 ms`, `Lỗi` `8,1%` và `1297,0` request không phản hồi (tổng 3 lần `3120,0`).
 
-Đồng thời, `Không phản hồi` giảm `-100,0%` từ `1297,0 (464,0–1359,0)` xuống `0,0 (0,0–0,0)` (`tốt hơn`, tổng 3 lần từ `3120,0` xuống `0,0`), `Lỗi (%)` từ `8,1 (1,6–11,0)%` xuống `0,0 (0,0–0,0)%` (`-100,0%`, `trong sai lệch`), `Token p95` giảm `-68,3%` (`tốt hơn`), `Tỷ lệ 201 (%)` tăng `+63,1%` từ `61,2%` lên `99,7%`. Đánh đổi là `Bị từ chối (%)` ở mức `61,1 (59,7–61,3)%` và `Đăng nhập/s` giảm `-48,7%` từ `92,8 (90,9–96,1)` xuống `47,6 (46,5–49,1)` (`kém hơn`). Điểm nghẽn `B-off` theo bảng điểm nghẽn `tables.md` là `CPU Java = 347,0%`, `CPU máy = 97,5%`, `CPU PostgreSQL = 19,4%`; khi bật B, `CPU PostgreSQL` tăng `+265,0%` lên `70,7%`.
+Ở `B-off`, `login_duration_ms.count` (`3117 (3112–3134)`) lớn hơn `logins` (`2785 (2726–2882)`) đúng `332 (230–408)` lượt mà `rejected_login` bằng `0 (0–0)` — đây là các lượt `login()` không nhận được `200` (khả năng do hết thời gian chờ), là một phần của nhóm lỗi ở `B-off`.
+
+Điểm nghẽn `B-off` theo bảng điểm nghẽn `tables.md` là `CPU Java = 347,0%`, `CPU máy = 97,5%`, `CPU PostgreSQL = 19,4%`; khi bật B, `CPU PostgreSQL` tăng `+265,0%` lên `70,7%`.
 
 Đối chiếu với `B-3-48-32` (và `B-off`) ở `3000` VU của lượt B-rush 26/11 trong [load/results/2026-11-26-B-rush/](../load/results/2026-11-26-B-rush/), cửa sổ login `250` giây. Đây là hai phiên Kaggle khác nhau: commit `749250759218d1800f7c1b84c5dd49a142c51a0b` so với `a82e8a4e3b292960b3a0e43af4089d33b8f5b31a`, seed `10000` sinh viên so với `3000` sinh viên.
 
@@ -110,11 +131,13 @@ Máy Kaggle có `4` vCPU và `31,3` GB RAM; backend chạy OpenJDK `21.0.12.1`, 
 | Bị từ chối (%) | 0,0 (0,0–0,0) | 62,3 (61,1–64,1) | 0,0 (0,0–0,0) | 61,1 (59,7–61,3) |
 | Lỗi (%) | 0,0 (0,0–0,0) | 0,0 (0,0–0,0) | 8,1 (1,6–11,0) | 0,0 (0,0–0,0) |
 
-Khi cửa sổ login là `250` giây (B-rush 26/11), `B-off` đạt `Enroll-201/s = 193,4` và `Tới 201 p95 = 4713,8 ms` còn `B-3-48-32` có `Enroll-201/s = 160,1` (`-17,2%`, `trong sai lệch`) và `Tới 201 p95 = 7239,0 ms` (`+53,6%`, `kém hơn`); nhưng khi ép cửa sổ login xuống `30` giây (B-overlap), `B-off` suy giảm mạnh (`Enroll-201/s` còn `21,5`, `p95` lên `60599,7 ms`, `Lỗi 8,1%`, `1297,0` không phản hồi) trong khi `B-on` bảo vệ được luồng đăng ký (`Enroll-201/s = 132,1`, `Tới 201 p95 = 3591,4 ms`, `p95 = 389,3 ms`, `Lỗi 0,0%`).
+Khi cửa sổ login là `250` giây (B-rush 26/11), `B-off` đạt `Enroll-201/s = 193,4` và `Tới 201 p95 = 4713,8 ms` còn `B-3-48-32` có `Enroll-201/s = 160,1` (`-17,2%`, `trong sai lệch`) và `Tới 201 p95 = 7239,0 ms` (`+53,6%`, `kém hơn`); nhưng khi ép cửa sổ login xuống `30` giây (B-overlap), `B-off` suy giảm mạnh (`Enroll-201/s` còn `21,5`, `p95` lên `60599,7 ms`, `Lỗi 8,1%`, `1297,0` không phản hồi) trong khi `B-on` bảo vệ được luồng đăng ký **cho nhóm VU đã đăng nhập** (`Enroll-201/s = 132,1`, `Tới 201 p95 = 3591,4 ms`, `p95 = 389,3 ms`, `Lỗi 0,0%`).
 
-Khuyến nghị thận trọng: `B-on` đạt tiêu chí giữ B khi xảy ra chồng chéo login–đăng ký (B-overlap), ngược lại với kịch bản B-rush không chồng login ở `3000` VU; do đó trong phạm vi báo cáo này chưa đổi `docker-compose.yml` (các toggle vẫn để `0`) và cần nhóm cân nhắc đánh đổi giữa hai chế độ tải trước khi quyết định bật mặc định ở final sweep.
+Trong phạm vi báo cáo này, chưa đổi `docker-compose.yml` (các toggle vẫn để `0`). Cần nhóm cân nhắc đánh đổi giữa hai chế độ tải, cùng điều kiện đo bổ sung về độ phủ login, trước khi quyết định cho final sweep.
 
 `app.log` ghi nhận `0` `databaseFailure` và `0` `internalFailure` ở cả `B-off` và `B-on` (không có bảng "Ngoại lệ trong app.log").
+
+**Câu hỏi mở.** Cần một phép đo đo được thời gian để toàn bộ VU đăng nhập và đăng ký xong (ví dụ kéo dài stage giữa của `full_scenario.js`, hoặc một preset riêng) trước khi chốt B cho kịch bản overlap.
 
 ### Giới hạn phép đo
 
