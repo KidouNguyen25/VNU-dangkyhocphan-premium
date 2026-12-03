@@ -153,7 +153,7 @@ Phản hồi 201:
 { "items": [ { "enrollmentId": 101, "sectionId": 1, "createdAt": "2026-10-28T01:05:00Z" } ] }
 ```
 
-Header phản hồi `X-Idempotent-Replay: true` nếu đây là bản phát lại.
+Phản hồi đã được xử lý theo key (201 và lỗi nghiệp vụ 403, 409, 422) có header `X-Idempotent-Replay`: `true` nếu là bản phát lại, `false` nếu là lần xử lý đầu. Lỗi không gắn với key như 400, 401 và 409 `IDEMPOTENCY_KEY_REUSED` không có header này.
 
 Lỗi riêng:
 
