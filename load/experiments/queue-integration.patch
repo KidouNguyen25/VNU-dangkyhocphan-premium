@@ -1,0 +1,49 @@
+--- a/src/test/java/vn/edu/vnu/registration/BackendIntegrationTest.java
++++ b/src/test/java/vn/edu/vnu/registration/BackendIntegrationTest.java
+@@ -43,7 +43,7 @@
+ import static vn.edu.vnu.registration.domain.exception.BusinessException.error;
+ import vn.edu.vnu.registration.domain.port.TokenGateway;
+ 
+-@SpringBootTest(properties = {"app.rate-limit.ip=10000", "app.rate-limit.account=10000", "app.rate-limit.login=10000", "debug=false", "logging.level.root=WARN", "logging.level.org.springframework=WARN", "logging.level.vn.edu.vnu.registration.api.ApiSecurityFilter=WARN"})
++@SpringBootTest(properties = {"app.experimental.queue=true", "app.rate-limit.ip=10000", "app.rate-limit.account=10000", "app.rate-limit.login=10000", "debug=false", "logging.level.root=WARN", "logging.level.org.springframework=WARN", "logging.level.vn.edu.vnu.registration.api.ApiSecurityFilter=WARN"})
+ @AutoConfigureMockMvc
+ class BackendIntegrationTest {
+     private static final Instant NOW = Instant.parse("2026-10-25T03:00:00Z");
+@@ -175,6 +175,37 @@
+     }
+ 
+     @Test
++    void experimentalQueueKeepsOwnershipAndReplaysTheSameEnrollment() throws Exception {
++        var first = perform(student(post("/api/v1/enrollments/queue"), 1)
++                .header("Idempotency-Key", "experimental-queued").contentType("application/json")
++                .content("{\"sectionId\":1}"));
++        status(first, 202);
++        String location = first.getResponse().getHeader("Location");
++        status(perform(student(get(location), 2)), 404);
++        var completed = awaitQueue(location);
++        assertThat(body(completed).path("status").asInt()).isEqualTo(201);
++        var replay = perform(student(post("/api/v1/enrollments/queue"), 1)
++                .header("Idempotency-Key", "experimental-queued").contentType("application/json")
++                .content("{\"sectionId\":1}"));
++        status(replay, 202);
++        var second = awaitQueue(replay.getResponse().getHeader("Location"));
++        assertThat(body(second).path("body")).isEqualTo(body(completed).path("body"));
++        assertThat(body(second).path("replayed").asBoolean()).isTrue();
++    }
++
++    private MvcResult awaitQueue(String location) throws Exception {
++        for (int retry = 0; retry < 100; retry++) {
++            var result = perform(student(get(location), 1));
++            if (result.getResponse().getStatus() != 202) {
++                status(result, 200);
++                return result;
++            }
++            Thread.sleep(20);
++        }
++        throw new AssertionError("Enrollment queue did not finish");
++    }
++
++    @Test
+     void authenticationAuthorizationAndHealthAllowlist() throws Exception {
+         code(perform(get("/api/v1/me")), 401, "UNAUTHORIZED");
+         code(perform(get("/api/v1/me").header("Authorization", "Bearer expired")), 401, "UNAUTHORIZED");
