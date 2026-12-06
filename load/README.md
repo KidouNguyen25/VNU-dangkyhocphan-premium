@@ -68,9 +68,12 @@ Biến môi trường của `full_scenario.js`:
 | `VUS` | `1000` | Số VU |
 | `ACCOUNT_OFFSET` | `0` | VU thứ n dùng tài khoản `SV` + (`ACCOUNT_OFFSET` + n), đệm đủ 5 chữ số |
 | `LOGIN_WINDOW_S` | `30` | Cửa sổ đăng nhập: VU tăng dần trong khoảng này, mỗi VU đăng nhập một lần rồi chờ hết cửa sổ để mọi VU cùng bắt đầu đăng ký |
+| `HOLD_S` | `60` | Giữ đủ `VUS` trong khoảng này sau cửa sổ đăng nhập, rồi giảm về 0 trong 30 giây. Tăng lên khi đăng nhập chậm để mọi VU kịp có token |
 | `SECTION_COUNT` | `36` | Khi không lớp nào còn chỗ, chọn ngẫu nhiên một lớp từ 1 đến `SECTION_COUNT` |
 
-Luồng đầy đủ với 1000 VU (cửa sổ đăng nhập 30 giây, giữ 60 giây, giảm trong 30 giây):
+Hai metric `vu_time_to_token_ms` và `vu_time_to_201_ms` được ghi một lần cho mỗi VU, tính từ đầu kịch bản tới token đầu tiên và tới 201 đầu tiên. Cuối lượt chạy, k6 in thêm một dòng cho mỗi metric: p95 nếu mọi VU đều đạt, nếu không thì `chưa đạt (x %)` với x là phần trăm VU đã đạt, vì p95 chỉ tính trên những VU đã đạt sẽ đẹp hơn thực tế. Phần tóm tắt mặc định được in lại bằng `textSummary` tải từ `jslib.k6.io`, nên máy chạy k6 cần có mạng.
+
+Luồng đầy đủ với 1000 VU (cửa sổ đăng nhập 30 giây, giữ `HOLD_S` = 60 giây, giảm trong 30 giây):
 
 ```bash
 k6 run -e BASE_URL=http://localhost:8080/api/v1 -e STUDENT_PASSWORD=password123 -e VUS=1000 \
