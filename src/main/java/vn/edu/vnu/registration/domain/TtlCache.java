@@ -39,4 +39,8 @@ public final class TtlCache<K, V> {
         entries.put(key, new Entry<>(value, now));
         return value;
     }
+
+    public void clear() {
+        entries.clear();
+    }
 }

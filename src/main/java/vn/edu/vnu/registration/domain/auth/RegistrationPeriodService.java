@@ -47,6 +47,8 @@ public class RegistrationPeriodService {
             periodRepository.upsertPeriod(input);
             return null;
         });
+        
+        periodCache.clear();
         return input;
     }
 }
