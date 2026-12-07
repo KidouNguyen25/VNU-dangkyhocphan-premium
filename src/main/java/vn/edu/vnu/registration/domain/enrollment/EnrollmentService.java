@@ -72,12 +72,13 @@ public class EnrollmentService {
 
         return idempotencyService.execute(studentId, key, hash, () -> accountRepository.lockAccount(studentId), () -> {
             var period = requireOpen(periodRepository.currentPeriod());
+            var registered = enrollmentRepository.registered(studentId, period.term());
             var targets = sectionRepository.lockSections(sorted);
             requireOpen(periodRepository.currentPeriod());
             if (targets.size() != sorted.size()) {
                 throw error(404, "SECTION_NOT_FOUND", "Có lớp học phần không tồn tại.");
             }
-            checkEnrollment(period, targets, enrollmentRepository.registered(studentId, period.term()));
+            checkEnrollment(period, targets, registered);
             var items = new ArrayList<Enrollment>();
             for (var target : targets) {
                 items.add(enrollmentRepository.enroll(studentId, target.id()));
