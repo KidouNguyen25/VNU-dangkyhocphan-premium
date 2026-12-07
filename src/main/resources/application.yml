@@ -18,7 +18,8 @@ spring:
     hikari:
       maximum-pool-size: ${DB_POOL_SIZE:20}
       connection-timeout: 5000
-      connection-init-sql: SET statement_timeout = '15s'
+      transaction-isolation: TRANSACTION_READ_COMMITTED
+      connection-init-sql: SET statement_timeout = '15s'; SET lock_timeout = '10s'
   sql:
     init:
       mode: never
@@ -46,7 +47,7 @@ app:
     write: ${ADMIT_WRITE:0}
     read: ${ADMIT_READ:0}
   cache:
-    ttl-ms: ${READ_CACHE_TTL_MS:0}
+    ttl-ms: ${READ_CACHE_TTL_MS:1000}
 logging:
   level:
     org.springframework.web: INFO
