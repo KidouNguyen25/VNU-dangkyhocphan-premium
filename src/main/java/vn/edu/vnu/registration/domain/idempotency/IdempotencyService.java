@@ -55,12 +55,8 @@ public class IdempotencyService {
                 result = new Outcome(e.status(), e.body());
             }
 
-            // 3. Complete and persist result
-            idempotencyRepo.completeKey(userId, key, result);
-
-            // Return updated outcome
-            SavedResponse completed = idempotencyRepo.lockKey(userId, key);
-            return new Outcome(result.status(), completed.responseBody());
+            Object storedBody = idempotencyRepo.completeKey(userId, key, result);
+            return new Outcome(result.status(), storedBody);
         });
     }
 }
