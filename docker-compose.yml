@@ -41,6 +41,7 @@ services:
       ADMIT_LOGIN: ${ADMIT_LOGIN:-0}
       ADMIT_WRITE: ${ADMIT_WRITE:-0}
       ADMIT_READ: ${ADMIT_READ:-0}
+      READ_CACHE_TTL_MS: ${READ_CACHE_TTL_MS:-1000}
     ports:
       - "${API_BIND_ADDR:-127.0.0.1}:${API_PORT:-8080}:8080"
 

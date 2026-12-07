@@ -7,6 +7,7 @@ import org.slf4j.MDC;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -62,8 +63,8 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(415).body(new ErrorBody("UNSUPPORTED_MEDIA_TYPE", "Cần Content-Type application/json.", null));
     }
 
-    @ExceptionHandler(DataAccessException.class)
-    ResponseEntity<ErrorBody> database(DataAccessException e) {
+    @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})
+    ResponseEntity<ErrorBody> database(RuntimeException e) {
         // Không ghi exception DB: thông điệp có thể chứa giá trị truy vấn hoặc chuỗi kết nối.
         LOG.error("requestId={} databaseFailure={}", MDC.get("requestId"), e.getClass().getSimpleName());
         return ResponseEntity.status(503).body(new ErrorBody("SERVICE_UNAVAILABLE", "Không thể truy cập cơ sở dữ liệu, vui lòng thử lại.", null));
