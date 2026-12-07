@@ -43,7 +43,7 @@ import vn.edu.vnu.registration.domain.auth.model.Token;
 import static vn.edu.vnu.registration.domain.exception.BusinessException.error;
 import vn.edu.vnu.registration.domain.port.TokenGateway;
 
-@SpringBootTest(properties = {"app.rate-limit.ip=10000", "app.rate-limit.account=10000", "app.rate-limit.login=10000", "debug=false", "logging.level.root=WARN", "logging.level.org.springframework=WARN", "logging.level.vn.edu.vnu.registration.api.ApiSecurityFilter=WARN"})
+@SpringBootTest(properties = {"app.rate-limit.ip=10000", "app.rate-limit.account=10000", "app.rate-limit.login=10000", "app.cache.ttl-ms=0", "debug=false", "logging.level.root=WARN", "logging.level.org.springframework=WARN", "logging.level.vn.edu.vnu.registration.api.ApiSecurityFilter=WARN"})
 @AutoConfigureMockMvc
 class BackendIntegrationTest {
     private static final Instant NOW = Instant.parse("2026-10-25T03:00:00Z");
