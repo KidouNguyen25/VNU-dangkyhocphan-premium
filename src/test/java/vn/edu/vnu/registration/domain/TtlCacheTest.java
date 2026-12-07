@@ -65,4 +65,13 @@ class TtlCacheTest {
         cache.get(0, loads::incrementAndGet);
         assertThat(loads).hasValue(TtlCache.MAX_KEYS + 2);
     }
+
+    @Test void clearMakesNextGetLoad() {
+        var cache = new TtlCache<String, Integer>(1000, () -> 0);
+        var loads = new AtomicInteger();
+
+        cache.get("k", loads::incrementAndGet);
+        cache.clear();
+        assertThat(cache.get("k", loads::incrementAndGet)).isEqualTo(2);
+    }
 }

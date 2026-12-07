@@ -41,7 +41,7 @@ public class SectionService {
     }
 
     public Outcome saveSection(long id, SectionInput input) {
-        return transactionRunner.runInTransaction(ctx -> {
+        var outcome = transactionRunner.<Outcome>runInTransaction(ctx -> {
             sectionRepository.lockSectionAdmin(id);
             var current = sectionRepository.lockSections(List.of(id)).stream().findFirst();
             if (current.filter(s -> s.enrolledCount() > input.capacity()).isPresent()) {
@@ -53,5 +53,7 @@ public class SectionService {
             sectionRepository.upsertSection(id, input);
             return new Outcome(current.isPresent() ? 200 : 201, EnrollmentService.sectionBody(sectionRepository.lockSections(List.of(id)).get(0)));
         });
+        sectionCache.clear();
+        return outcome;
     }
 }
