@@ -1,0 +1,11 @@
+# Cấu hình bổ sung khi tự chạy và thử tải trên máy cá nhân.
+# Dùng kèm file chính:
+#   docker compose -f docker-compose.yml -f docker-compose.local.yml up --build -d
+# Tắt giới hạn tốc độ (mọi request k6 đến từ một IP) và cho phép đổi pool kết nối qua .env.
+services:
+  api:
+    environment:
+      RATE_LIMIT_IP: "100000000"
+      RATE_LIMIT_ACCOUNT: "100000000"
+      RATE_LIMIT_LOGIN: "100000000"
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-20}
