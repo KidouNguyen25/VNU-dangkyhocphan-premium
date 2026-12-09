@@ -1,0 +1,37 @@
+{
+  "checks": [
+    {
+      "chi_so": "p95 latency luồng đăng ký",
+      "ket_qua": 2920.1,
+      "nguong": "< 3000 ms",
+      "dat": true
+    },
+    {
+      "chi_so": "p99 latency luồng đăng ký",
+      "ket_qua": 7119.1,
+      "nguong": "< 5000 ms",
+      "dat": false
+    },
+    {
+      "chi_so": "Tỷ lệ lỗi (không tính 409, 422)",
+      "ket_qua": 0.0,
+      "nguong": "< 10.0 %",
+      "dat": true
+    },
+    {
+      "chi_so": "Bất biến dữ liệu a..g",
+      "ket_qua": "PASS",
+      "nguong": "PASS",
+      "dat": true
+    },
+    {
+      "chi_so": "Không bản ghi idempotency PROCESSING mồ côi",
+      "ket_qua": 0,
+      "nguong": "= 0",
+      "dat": true
+    }
+  ],
+  "overall": "FAIL",
+  "k6_script": "enroll_only.js",
+  "note": "Ngưỡng p95/p99/lỗi lấy từ enroll_only.js; ngưỡng chính thức D6 chưa chốt."
+}
