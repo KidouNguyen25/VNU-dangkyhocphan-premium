@@ -147,3 +147,36 @@ Nhận xét:
 
 - Lỗi kết nối TCP biến mất hoàn toàn. Lỗi còn lại gần như chỉ là 503 khi pool 20 kết nối DB không kịp phục vụ, và client có thể gửi lại với cùng `Idempotency-Key`.
 - p95 và p99 vẫn trượt ngưỡng. Điểm nghẽn giờ là **thời gian chờ pool DB** và CPU cho đăng nhập, không còn là khâu nhận kết nối.
+
+## Kaggle 10 000 VU, 2026-12-09
+
+Notebook `loadtest_kaggle.ipynb`, commit `c3b5db9`, `enroll_only.js`, 10 000 SV, `DB_POOL_SIZE=20`, cache 1 s, `TOMCAT_MAX_CONNECTIONS=20000`, `TOMCAT_ACCEPT_COUNT=2048`. Máy 4 CPU, 31 GB RAM. k6, API và PostgreSQL chạy chung máy. Dữ liệu gốc ở `load/results/kaggle/10000vu_1/`.
+
+### Lượt chính (10 000 VU, tăng tải 250 s, giữ 60 s)
+
+| Chỉ số | Kết quả |
+|---|---|
+| req/s trung bình / đỉnh | 184 / 1266 |
+| Luồng đăng ký p50 / p95 / p99 | 2.2 s / **60.5 s** / **88.3 s** |
+| Đăng nhập p50 / p95 | **53.8 s** / 76.1 s, 35 % lượt đăng nhập không thành công |
+| Request hết 60 s chờ của k6 (status 0) | **25 341 / 103 282 (24.5 %)** |
+| `dial timeout` / `connection reset` | 0 |
+| 503 do hết kết nối DB | 105 |
+| CPU toàn máy trung bình / Java trung bình | 96 % / 308 % |
+| Bất biến | 7/7, không bản ghi `PROCESSING` |
+
+### Quét mức tải
+
+| VU | req/s | p50 / p95 / p99 (s) | Lỗi | Bất biến |
+|---|---|---|---|---|
+| 2 500 | 544.5 | 1.6 / 7.8 / 19.3 | 0 % | PASS |
+| 5 000 | 496.1 | 2.9 / 20.0 / 28.4 | 0 % | PASS |
+| 10 000 | 402.9 | 3.3 / 56.5 / 62.3 | 3.6 % | PASS |
+
+Nhận xét:
+
+- **Máy 4 CPU không chịu nổi 10 000 VU.** Thông lượng không tăng mà còn **giảm** khi thêm VU: 630–666 req/s ở 1000 VU, xuống 545, 496, rồi 403 req/s. Đây là dấu hiệu sụp đổ do quá tải. Máy vẫn tốn CPU cho những request mà client đã bỏ sau 60 s, và hàng đợi càng dài thì càng nhiều việc bị phí.
+- **Đăng nhập chiếm phần lớn CPU.** 10 000 lần băm BCrypt trong 250 s tăng tải làm login p50 lên 54 s. Lượt chính có thông lượng trung bình chỉ 184 req/s, vì phần lớn thời gian máy chỉ làm đăng nhập.
+- **Tăng giới hạn Tomcat có tác dụng.** Không còn lỗi kết nối TCP nào. Lỗi chuyển hết sang dạng chờ quá 60 s.
+- **Dữ liệu vẫn đúng.** Bất biến 7/7 ở mọi mức. 1347 đăng ký còn lại là của các VU bị dừng giữa lúc đăng ký và hủy khi hết giờ, và các bất biến vẫn khớp.
+- So với máy 16 CPU ở local (cùng commit, p95 7.3 s, lỗi 0.05 %), giới hạn ở đây là phần cứng. Muốn chịu được 10 000 người dùng cần nhiều CPU hơn, hoặc tách k6 ra máy khác. Ngoài ra cần giảm chi phí đăng nhập, ví dụ giảm cost BCrypt hoặc giới hạn số lượt đăng nhập xử lý đồng thời, và **giới hạn hàng đợi**: trả 503 sớm thay vì để request chờ tới 60 s.
