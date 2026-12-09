@@ -7,6 +7,7 @@ import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -16,6 +17,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.vnu.registration.data.*;
 import vn.edu.vnu.registration.data.metrics.QueryTimer;
 import vn.edu.vnu.registration.domain.RegistrationService;
+import vn.edu.vnu.registration.domain.TtlCache;
 import vn.edu.vnu.registration.domain.auth.AuthService;
 import vn.edu.vnu.registration.domain.auth.RegistrationPeriodService;
 import vn.edu.vnu.registration.domain.auth.model.Identity;
@@ -102,13 +104,16 @@ public class BackendConfig {
     }
 
     @Bean
-    public SectionService sectionService(SectionRepository sectionRepo, TransactionRunner txRunner) {
-        return new SectionService(sectionRepo, txRunner);
+    public SectionService sectionService(SectionRepository sectionRepo, TransactionRunner txRunner,
+                                         @Value("${app.cache.ttl-ms:1000}") long cacheTtlMs) {
+        // Giới hạn 10 000 tổ hợp tham số tra cứu khác nhau; vượt thì xóa cả cache.
+        return new SectionService(sectionRepo, txRunner, new TtlCache<>(cacheTtlMs, 10_000));
     }
 
     @Bean
-    public RegistrationPeriodService registrationPeriodService(RegistrationPeriodRepository periodRepo, TransactionRunner txRunner, Clock clock) {
-        return new RegistrationPeriodService(periodRepo, txRunner, clock);
+    public RegistrationPeriodService registrationPeriodService(RegistrationPeriodRepository periodRepo, TransactionRunner txRunner, Clock clock,
+                                                               @Value("${app.cache.ttl-ms:1000}") long cacheTtlMs) {
+        return new RegistrationPeriodService(periodRepo, txRunner, clock, new TtlCache<>(cacheTtlMs, 1));
     }
 
     @Bean

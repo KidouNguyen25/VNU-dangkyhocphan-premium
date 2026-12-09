@@ -224,6 +224,30 @@ class BackendIntegrationTest {
     }
 
     @Test
+    void sectionsAndRegistrationAreCachedButAdminChangesShowImmediately() throws Exception {
+        var query = get("/api/v1/sections").param("courseCode", "C3");
+        long started = System.nanoTime();
+        var before = perform(student(query, 1)); status(before, 200);
+        assertThat(body(before).path("items").get(0).path("enrolledCount").asInt()).isZero();
+        status(enroll(1, "cache", 4), 201);
+        var cached = perform(student(query, 1)); status(cached, 200);
+        // TTL mặc định 1 giây: trong thời hạn, GET /sections trả bản cache (chỗ trống chỉ để tham khảo).
+        if (System.nanoTime() - started < 800_000_000L) {
+            assertThat(body(cached).path("items").get(0).path("enrolledCount").asInt()).isZero();
+        }
+        // Admin sửa lớp thì cache bị xóa, thay đổi hiện ra ngay.
+        status(saveSection(4, new SectionRequestData("C3", "2026-1", "GV đổi", 30, 1)), 200);
+        var after = body(perform(student(query, 1))).path("items").get(0);
+        assertThat(after.path("lecturer").asText()).isEqualTo("GV đổi");
+        assertThat(after.path("enrolledCount").asInt()).isEqualTo(1);
+
+        assertThat(body(perform(student(get("/api/v1/registration"), 1))).path("registration").path("creditLimit").asInt()).isEqualTo(9);
+        var period = new RegistrationPeriod("2026-1", NOW.minusSeconds(3600), NOW.minusSeconds(60), NOW.plusSeconds(3600), PeriodStatus.OPEN, 12);
+        status(perform(admin(put("/api/v1/admin/registration")).contentType("application/json").content(json.writeValueAsString(period))), 200);
+        assertThat(body(perform(student(get("/api/v1/registration"), 1))).path("registration").path("creditLimit").asInt()).isEqualTo(12);
+    }
+
+    @Test
     void validationRejectsUnknownIdentityInvalidIdsAndMissingKey() throws Exception {
         code(perform(student(post("/api/v1/enrollments"), 1).contentType("application/json").content("{\"sectionIds\":[1]}")), 400, "VALIDATION_ERROR");
         for (String payload : List.of("{\"sectionIds\":[1,1]}", "{\"sectionIds\":[0]}", "{\"sectionIds\":[]}", "{\"sectionIds\":[null]}", "{\"sectionIds\":[1.5]}", "{\"sectionIds\":[\"1\"]}", "{\"sectionIds\":[1],\"studentId\":2}")) {
