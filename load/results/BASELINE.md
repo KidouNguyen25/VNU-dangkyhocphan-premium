@@ -100,3 +100,30 @@ Notebook `loadtest_kaggle.ipynb`, commit `542c9be`, `enroll_only.js`, 1000 SV, `
 - Không có lỗi 5xx đáng kể. Chỉ có 1 lần 503 trong cả 6 lượt chính, đúng đường xử lý mới (hết kết nối thì trả 503), không có 500. Tỷ lệ lỗi không tính 409/422 là 0 %, và 7 bất biến đều đạt ở mọi lần.
 - Khi bật cache, số 409 tăng (103 / 32 / 15, so với 12 / 11 / 0). Điều này khớp với việc danh sách `hasSeats=true` có thể cũ tới 1 s, nên k6 chọn trúng lớp vừa hết chỗ và nhận 409. Đây là hệ quả đã biết của cache, không phải lỗi.
 - Muốn đạt 10 000 người dùng, cần giảm việc mỗi request tốn CPU trong transaction đăng ký (bước 3), tách k6 ra khỏi máy chạy API, và tránh đăng nhập dồn cùng lúc. Riêng cache chỉ giúp được một phần nhỏ.
+
+## Thử 10 000 VU ở máy local, 2026-12-09
+
+Máy local có 16 CPU, Docker được cấp 8 GB. Commit `d426f48`, `enroll_only.js` với `STUDENTS=10000 VUS=10000 RAMP=250s HOLD=60s`, cache 1 s, `DB_POOL_SIZE=20`. k6 chạy trong Docker trên cùng máy. DB có 10 000 sinh viên nhưng vẫn chỉ 36 lớp với tổng 2332 chỗ. Kết quả gốc ở `load/results/local_10000vu.json`.
+
+| Chỉ số | Kết quả |
+|---|---|
+| req/s trung bình | 1214 |
+| Luồng đăng ký p50 / p95 / p99 / max | 3.2 s / **9.2 s** / **22.7 s** / 58 s |
+| Đăng ký 201 / 409–422 | 126 746 / 143 619 (53 % bị từ chối nghiệp vụ, vì 10 000 người tranh 2332 chỗ) |
+| Lỗi không tính 409/422 | **0.28 %** (1891 request) |
+| 503 từ API (hết kết nối DB) | 586 |
+| Bất biến | 7/7, không bản ghi `PROCESSING` |
+| CPU API trung bình / đỉnh | 414 % / 1262 % |
+| CPU PostgreSQL trung bình / đỉnh | 177 % / 468 % |
+
+Phân loại 5980 request k6 báo lỗi:
+
+- **5396 lần `dial: i/o timeout`**, trong đó 4268 là đăng nhập, tập trung trong phút 04:08–04:10, lúc số VU vượt khoảng 6000–8000. API không nhận kịp kết nối TCP mới, vì Tomcat mặc định chỉ nhận tối đa 8192 kết nối và có hàng chờ accept ngắn. Ngoài ra, 10 000 VU mở 10 000 kết nối keep-alive cùng lúc.
+- 420 lần `connection reset by peer` và 164 lần hết 60 s chờ.
+
+Nhận xét:
+
+- **Không đạt ngưỡng** p95 < 3 s và p99 < 5 s. Tuy vậy hệ thống **không sập**: dữ liệu đúng, 99.7 % request có trả lời, và API trả 503 khi hết kết nối DB, không có 500.
+- Điểm gãy đầu tiên là **tầng kết nối HTTP và đăng nhập**, chưa phải DB. Lượt tiếp theo nên thử tăng `server.tomcat.max-connections` và `accept-count`, và giãn đăng nhập hơn nữa.
+- Kết quả 409 cao là do dữ liệu mẫu chỉ có 2332 chỗ. Muốn mô phỏng 10 000 sinh viên sát thực tế thì seed cần nhiều lớp hơn.
+- Sau lượt này đã sửa `enroll_only.js`: DELETE giờ dùng tag `name` cố định. Trước đó, mỗi `enrollmentId` tạo một chuỗi số đo riêng trong k6, lên tới hơn 400 000 chuỗi, làm k6 tốn bộ nhớ.

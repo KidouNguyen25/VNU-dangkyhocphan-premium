@@ -155,7 +155,10 @@ export default function () {
   if (enrollmentId) {
     sleep(1);
     const t2 = Date.now();
-    const cancelRes = http.del(`${BASE_URL}/enrollments/${enrollmentId}`, null, { headers: auth, tags });
+    // Tag name cố định: mỗi enrollmentId khác nhau sẽ tạo một chuỗi số đo riêng trong k6,
+    // ở 10000 VU lên hàng trăm nghìn chuỗi và làm k6 tốn bộ nhớ.
+    const cancelRes = http.del(`${BASE_URL}/enrollments/${enrollmentId}`, null,
+      { headers: auth, tags: Object.assign({ name: `${BASE_URL}/enrollments/{id}` }, tags) });
     cancelDuration.add(Date.now() - t2);
     const ok = check(cancelRes, { 'cancel 204': (r) => r.status === 204 });
     record(ok);
