@@ -2,6 +2,14 @@ server:
   address: ${SERVER_ADDRESS:127.0.0.1}
   port: ${SERVER_PORT:8080}
   forward-headers-strategy: none
+  tomcat:
+    # Mặc định Tomcat nhận tối đa 8192 kết nối, hàng chờ accept 100. Khi hàng nghìn client giữ
+    # kết nối keep-alive cùng lúc, kết nối mới bị treo ở bước TCP (dial timeout) dù API còn chạy được.
+    max-connections: ${TOMCAT_MAX_CONNECTIONS:20000}
+    accept-count: ${TOMCAT_ACCEPT_COUNT:2048}
+    threads:
+      # Số luồng xử lý; request chạm DB vẫn bị giới hạn bởi DB_POOL_SIZE.
+      max: ${TOMCAT_THREADS_MAX:200}
   error:
     include-message: never
     include-stacktrace: never

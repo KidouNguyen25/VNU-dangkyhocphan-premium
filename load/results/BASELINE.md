@@ -127,3 +127,23 @@ Nhận xét:
 - Điểm gãy đầu tiên là **tầng kết nối HTTP và đăng nhập**, chưa phải DB. Lượt tiếp theo nên thử tăng `server.tomcat.max-connections` và `accept-count`, và giãn đăng nhập hơn nữa.
 - Kết quả 409 cao là do dữ liệu mẫu chỉ có 2332 chỗ. Muốn mô phỏng 10 000 sinh viên sát thực tế thì seed cần nhiều lớp hơn.
 - Sau lượt này đã sửa `enroll_only.js`: DELETE giờ dùng tag `name` cố định. Trước đó, mỗi `enrollmentId` tạo một chuỗi số đo riêng trong k6, lên tới hơn 400 000 chuỗi, làm k6 tốn bộ nhớ.
+
+### Sau khi tăng giới hạn kết nối Tomcat
+
+Đặt `TOMCAT_MAX_CONNECTIONS=20000`, `TOMCAT_ACCEPT_COUNT=2048`, `TOMCAT_THREADS_MAX=200`. Hai giá trị đầu mặc định của Spring Boot là 8192 và 100. Chạy lại cùng máy, cùng tham số, kết quả gốc ở `load/results/local_10000vu_tomcat.json`.
+
+| Chỉ số | Trước | Sau |
+|---|---|---|
+| req/s | 1214 | **1392** (+15 %) |
+| Luồng đăng ký p50 / p95 / p99 / max | 3.2 / 9.2 / 22.7 / 58 s | 3.0 / **7.3** / **17.6** / 36 s |
+| Đăng ký 201 | 126 746 | 141 630 |
+| Lỗi không tính 409/422 | 0.28 % (1891) | **0.05 %** (434) |
+| `dial: i/o timeout`, `connection reset` | 5396 và 420 | **0** |
+| 503 do hết kết nối DB | 586 | 462 |
+| CPU API trung bình / đỉnh | 414 % / 1262 % | 438 % / 1442 % |
+| Bất biến | 7/7 | 7/7 |
+
+Nhận xét:
+
+- Lỗi kết nối TCP biến mất hoàn toàn. Lỗi còn lại gần như chỉ là 503 khi pool 20 kết nối DB không kịp phục vụ, và client có thể gửi lại với cùng `Idempotency-Key`.
+- p95 và p99 vẫn trượt ngưỡng. Điểm nghẽn giờ là **thời gian chờ pool DB** và CPU cho đăng nhập, không còn là khâu nhận kết nối.
