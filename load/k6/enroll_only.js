@@ -6,7 +6,11 @@
 // Chạy:
 //   k6 run -e BASE_URL=http://localhost:8080/api/v1 -e VUS=100 load/k6/enroll_only.js
 // Tham số: VUS, RAMP (mặc định 30s), HOLD (60s), SECTIONS_LIMIT (10),
-//          STUDENT_PASSWORD, ACCOUNT_OFFSET, ACCOUNT_LIMIT.
+//          STUDENT_PASSWORD, STUDENTS, ACCOUNT_OFFSET, ACCOUNT_LIMIT.
+// STUDENTS: nếu đặt, k6 tự sinh mã SV00001..SV<STUDENTS> (khớp seed_dev.sql với
+// -v students=<STUDENTS>) thay vì đọc accounts.json (chỉ có 1000 mã). Cần
+// STUDENTS >= VUS để mỗi VU có tài khoản riêng; nếu ít hơn, nhiều VU dùng chung
+// một tài khoản và tranh khóa tài khoản với nhau.
 
 import http from 'k6/http';
 import { check, sleep } from 'k6';
@@ -21,9 +25,18 @@ const enrollOk = new Counter('enroll_201');
 const enrollBusiness = new Counter('enroll_409_422');
 const idempotentReplays = new Counter('idempotent_replays');
 
-const accounts = new SharedArray('accounts', function () {
-  return JSON.parse(open('./accounts.json'));
-});
+const STUDENTS = parseInt(__ENV.STUDENTS || '0', 10);
+const accounts = STUDENTS > 0
+  ? null
+  : new SharedArray('accounts', function () {
+      return JSON.parse(open('./accounts.json'));
+    });
+const ACCOUNT_COUNT = STUDENTS > 0 ? STUDENTS : accounts.length;
+
+function accountAt(i) {
+  if (STUDENTS > 0) return { code: 'SV' + String(i + 1).padStart(5, '0') };
+  return accounts[i] || accounts[0];
+}
 
 const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080/api/v1';
 const PASSWORD = __ENV.STUDENT_PASSWORD || 'password123';
@@ -32,7 +45,7 @@ const RAMP = __ENV.RAMP || '30s';
 const HOLD = __ENV.HOLD || '60s';
 const SECTIONS_LIMIT = parseInt(__ENV.SECTIONS_LIMIT || '10', 10);
 const OFFSET = parseInt(__ENV.ACCOUNT_OFFSET || '0', 10);
-const LIMIT = parseInt(__ENV.ACCOUNT_LIMIT || '1000', 10);
+const LIMIT = parseInt(__ENV.ACCOUNT_LIMIT || String(ACCOUNT_COUNT), 10);
 
 export const options = {
   scenarios: {
@@ -77,7 +90,7 @@ function login(account) {
 }
 
 export default function () {
-  const account = accounts[(OFFSET + (__VU - 1)) % LIMIT] || accounts[0];
+  const account = accountAt((OFFSET + (__VU - 1)) % LIMIT);
 
   if (!token) {
     token = login(account);
