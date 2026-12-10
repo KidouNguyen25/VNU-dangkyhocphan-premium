@@ -1,0 +1,28 @@
+calls,total_ms,rows,query
+44045,566383.8,44045,"SELECT s.id, s.course_code, s.term, s.lecturer, s.capacity, s.enrolled_count, s.session, c.name AS course_name, c.credits, c.prerequisite FROM section s JOIN course c ON c.code = s.course_code WHERE s.id IN ($1) ORDER BY s.id FOR UPDATE OF s"
+26823,9100.7,24342,"INSERT INTO idempotency_record (student_id, idempotency_key, request_hash, state, created_at, expires_at)
+VALUES ($1, $2, $3, $4, clock_timestamp(), clock_timestamp() + interval $5)
+ON CONFLICT (student_id, idempotency_key) DO UPDATE SET request_hash = EXCLUDED.request_hash,
+  state = $6, response_status = $7, response_body = $8,
+  created_at = clock_timestamp(), expires_at = clock_timestamp() + interval $9
+WHERE idempotency_record.expires_at <= clock_timestamp() RETURNING id"
+24342,8611.0,24342,"UPDATE idempotency_record SET state = $5, response_status = $1, response_body = $2::jsonb WHERE student_id = $3 AND idempotency_key = $4 RETURNING response_body"
+19703,5279.2,19703,"INSERT INTO enrollment (student_id, section_id, status) VALUES ($1, $2, $3) RETURNING id, section_id, created_at"
+24342,2784.9,19703,UPDATE section SET enrolled_count = enrolled_count + $2 WHERE id = $1 AND enrolled_count < capacity
+19703,2646.0,19703,UPDATE section SET enrolled_count = enrolled_count - $2 WHERE id = $1 AND enrolled_count > $3
+46526,2205.1,46526,SELECT id FROM account WHERE id = $1 FOR UPDATE
+91306,2039.0,91306,"SELECT term, login_opens_at, opens_at, closes_at, status, credit_limit FROM registration_period WHERE status = 'OPEN'"
+19703,1258.4,19703,"SELECT s.id, s.term FROM enrollment e JOIN section s ON s.id = e.section_id
+WHERE e.id = $1 AND e.student_id = $2 AND e.status = $3 FOR UPDATE OF e"
+19703,812.1,19703,DELETE FROM enrollment WHERE id = $1 AND student_id = $2 AND status = $3
+24342,645.7,0,"SELECT s.id, s.course_code, s.term, s.lecturer, s.capacity, s.enrolled_count, s.session, c.name AS course_name, c.credits, c.prerequisite, e.id AS enrollment_id, e.created_at FROM enrollment e JOIN section s ON s.id = e.section_id JOIN course c ON c.code = s.course_code WHERE e.student_id = $1 AND e.status = $3 AND s.term = $2 ORDER BY s.id"
+46526,331.3,0,SHOW TRANSACTION ISOLATION LEVEL
+2481,141.0,2481,"SELECT request_hash, state, response_status, response_body FROM idempotency_record
+WHERE student_id = $1 AND idempotency_key = $2 FOR UPDATE"
+3000,131.6,3000,SELECT * FROM account WHERE code = $1
+419,128.7,4609,"SELECT s.id, s.course_code, s.term, s.lecturer, s.capacity, s.enrolled_count, s.session, c.name AS course_name, c.credits, c.prerequisite FROM section s JOIN course c ON c.code = s.course_code WHERE s.enrolled_count < s.capacity ORDER BY s.id LIMIT $1"
+24342,78.0,0,"SAVEPOINT ""SAVEPOINT_1"""
+46526,48.0,0,BEGIN
+4639,8.0,0,"ROLLBACK TO SAVEPOINT ""SAVEPOINT_1"""
+75,0.8,0,SET LOCAL lock_timeout = '10s'
+15,0.0,0,COMMIT
