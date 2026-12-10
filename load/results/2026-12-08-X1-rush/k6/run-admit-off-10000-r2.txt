@@ -1,0 +1,54 @@
+
+     ✓ cancel status is 204
+
+     cancel_duration_ms...............: avg=7420.650262   min=4.818244  med=5753.557239 p(90)=14077.305502 p(95)=16643.863453 p(99)=17773.21114  max=19243.343938 count=7682  
+     checks...........................: 100.00% ✓ 7682       ✗ 0      
+     data_received....................: 147 MB  158 kB/s
+     data_sent........................: 46 MB   49 kB/s
+     enroll_duration_ms...............: avg=8598.691172   min=11.19831  med=8042.776329 p(90)=14618.377851 p(95)=16416.101208 p(99)=17424.139928 max=19552.43317  count=32261 
+   ✗ enroll_time_to_201_ms............: avg=6922.405123   min=12        med=5384        p(90)=14039        p(95)=16578.4      p(99)=17737        max=19557        count=8627  
+     http_req_blocked.................: avg=101.94ms      min=1.72µs    med=6.77µs      p(90)=430.06µs     p(95)=1.3s         p(99)=1.37s        max=2.43s        count=121102
+     ✓ { phase:rush }.................: avg=111.07ms      min=1.72µs    med=6.49µs      p(90)=30.92µs      p(95)=1.3s         p(99)=1.37s        max=2.43s        count=111102
+     http_req_connecting..............: avg=101.32ms      min=0s        med=0s          p(90)=284.43µs     p(95)=1.3s         p(99)=1.37s        max=2.43s        count=121102
+     http_req_duration................: avg=6.17s         min=848.85µs  med=5.15s       p(90)=12.24s       p(95)=14.43s       p(99)=17s          max=19.55s       count=121102
+       { expected_response:true }.....: avg=6.17s         min=848.85µs  med=5.15s       p(90)=12.24s       p(95)=14.43s       p(99)=17s          max=19.55s       count=121102
+     ✓ { phase:rush,method:DELETE }...: avg=7.42s         min=4.81ms    med=5.75s       p(90)=14.07s       p(95)=16.64s       p(99)=17.77s       max=19.24s       count=7682  
+     ✓ { phase:rush,method:GET }......: avg=5.68s         min=848.85µs  med=4.8s        p(90)=10.5s        p(95)=12.3s        p(99)=16.1s        max=17.36s       count=68145 
+     ✓ { phase:rush,method:POST }.....: avg=8.59s         min=11.19ms   med=8.07s       p(90)=14.6s        p(95)=16.41s       p(99)=17.44s       max=19.55s       count=35275 
+     ✗ { phase:rush }.................: avg=6.72s         min=848.85µs  med=5.38s       p(90)=12.43s       p(95)=14.72s       p(99)=17.06s       max=19.55s       count=111102
+     http_req_failed..................: 0.00%   ✓ 0          ✗ 121102 
+     ✓ { phase:rush }.................: 0.00%   ✓ 0          ✗ 111102 
+     http_req_receiving...............: avg=23.96ms       min=16.57µs   med=70.12µs     p(90)=2.71ms       p(95)=50.51ms      p(99)=690.12ms     max=1.39s        count=121102
+     http_req_sending.................: avg=4.73ms        min=6.04µs    med=22.62µs     p(90)=1.42ms       p(95)=20.36ms      p(99)=65.84ms      max=2.5s         count=121102
+     http_req_tls_handshaking.........: avg=0s            min=0s        med=0s          p(90)=0s           p(95)=0s           p(99)=0s           max=0s           count=121102
+     http_req_waiting.................: avg=6.15s         min=768.36µs  med=5.11s       p(90)=12.24s       p(95)=14.41s       p(99)=17s          max=19.47s       count=121102
+     http_reqs........................: 121102  130.376701/s
+     ✓ { phase:rush }.................: 111102  119.610843/s
+     ✓ { status:0 }...................: 0       0/s
+     ✓ { status:201 }.................: 9406    10.126367/s
+     ✓ { status:409 }.................: 25869   27.8502/s
+     ✓ { status:422 }.................: 0       0/s
+     ✓ { status:429 }.................: 0       0/s
+     ✓ { status:500 }.................: 0       0/s
+     ✓ { status:502 }.................: 0       0/s
+     ✓ { status:503 }.................: 0       0/s
+     ✓ { status:504 }.................: 0       0/s
+     idempotent_replays...............: 3014    3.24483/s
+     iteration_duration...............: avg=2m41s         min=3.33s     med=26.05s      p(90)=10m3s        p(95)=12m11s       p(99)=13m53s       max=14m29s       count=30567 
+     iterations.......................: 30567   32.908/s
+     login_duration_ms................: avg=98.971771     min=92.435185 med=97.416739   p(90)=103.583084   p(95)=106.478814   p(99)=115.356136   max=2506.065326  count=10000 
+   ✓ login_time_to_token_ms...........: avg=99.9887       min=93        med=98          p(90)=104.1        p(95)=107          p(99)=116.01       max=3855         count=10000 
+     rejected.........................: 0       0/s
+     ✓ { group:login }................: 0       0/s
+     ✓ { group:read }.................: 0       0/s
+     ✓ { group:write }................: 0       0/s
+   ✓ replay_mismatch..................: 0       0/s
+     vu_time_to_201_ms................: avg=881303.646968 min=838000    med=874901      p(90)=919100.8     p(95)=923558.1     p(99)=926238       max=926833       count=5838  
+     vu_time_to_token_ms..............: avg=417142.9341   min=186       med=417139.5    p(90)=750706.2     p(95)=792400.25    p(99)=825757.9     max=838846       count=10000 
+     vus..............................: 20      min=0        max=10000
+     vus_max..........................: 10000   min=1790     max=10000
+
+ vu_time_to_token_ms: p95 = 792400 ms (10000/10000 VU)
+ vu_time_to_201_ms: chưa đạt (58 %)
+
+time="2026-12-08T15:00:40Z" level=error msg="thresholds on metrics 'enroll_time_to_201_ms, http_req_duration{phase:rush}' have been crossed"

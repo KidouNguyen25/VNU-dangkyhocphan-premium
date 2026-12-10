@@ -1,0 +1,3 @@
+Loại lượt,Biến thể,VU,Dòng log,Số lần
+run,paced,3000,databaseFailure=CannotCreateTransactionException,2
+run,login-3,3000,databaseFailure=CannotCreateTransactionException,1

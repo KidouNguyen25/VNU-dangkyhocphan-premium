@@ -1,0 +1,281 @@
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:39Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:40Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Post \"http://127.0.0.1:8080/api/v1/auth/login\": request timeout"
+time="2026-12-08T19:53:41Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8080/api/v1/registration\": request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8080/api/v1/registration\": request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8080/api/v1/registration\": request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8080/api/v1/registration\": request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8080/api/v1/registration\": request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8080/api/v1/registration\": request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="Get \"http://127.0.0.1:8080/api/v1/registration\": request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-08T19:53:42Z" level=warning msg="Request Failed" error="request timeout"
+time="2026-12-08T19:54:45Z" level=warning msg="The test has generated metrics with 100122 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+time="2026-12-08T19:55:22Z" level=warning msg="The test has generated metrics with 200211 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+time="2026-12-08T19:56:37Z" level=warning msg="The test has generated metrics with 400092 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+time="2026-12-08T19:59:05Z" level=warning msg="The test has generated metrics with 800034 unique time series, which is higher than the suggested limit of 100000 and could cause high memory usage. Consider not using high-cardinality values like unique IDs as metric tags or, if you need them in the URL, use the name metric tag or URL grouping. See https://grafana.com/docs/k6/latest/using-k6/tags-and-groups/ for details." component=metrics-engine-ingester
+
+     ✓ cancel status is 204
+
+     cancel_duration_ms...............: avg=1842.206139  min=4.073399   med=1739.784     p(90)=2417.894109  p(95)=2784.022714  p(99)=4704.714884  max=9048.864814  count=117892
+     checks...........................: 100.00% ✓ 117892      ✗ 0     
+     data_received....................: 613 MB  1.2 MB/s
+     data_sent........................: 211 MB  413 kB/s
+     enroll_duration_ms...............: avg=1924.758624  min=5.16538    med=1759.444927  p(90)=2482.170605  p(95)=2999.604495  p(99)=6323.673645  max=11354.282555 count=140744
+   ✓ enroll_time_to_201_ms............: avg=1868.038552  min=5          med=1750         p(90)=2426         p(95)=2798         p(99)=5611.18      max=9945         count=117892
+     http_req_blocked.................: avg=208.53µs     min=1.61µs     med=6.16µs       p(90)=8.91µs       p(95)=14.83µs      p(99)=621.84µs     max=1s           count=557422
+     ✓ { phase:rush }.................: avg=32.25µs      min=1.61µs     med=6.15µs       p(90)=8.79µs       p(95)=12.55µs      p(99)=217.42µs     max=660.56ms     count=554217
+     http_req_connecting..............: avg=173.39µs     min=0s         med=0s           p(90)=0s           p(95)=0s           p(99)=127.58µs     max=658.15ms     count=557422
+     http_req_duration................: avg=2.1s         min=550.75µs   med=1.55s        p(90)=2.3s         p(95)=2.82s        p(99)=8.8s         max=1m0s         count=557422
+       { expected_response:true }.....: avg=2.08s        min=550.75µs   med=1.55s        p(90)=2.29s        p(95)=2.81s        p(99)=8.4s         max=1m0s         count=557199
+     ✓ { phase:rush,method:DELETE }...: avg=1.84s        min=4.07ms     med=1.73s        p(90)=2.41s        p(95)=2.78s        p(99)=4.7s         max=9.04s        count=117892
+     ✓ { phase:rush,method:GET }......: avg=1.98s        min=550.75µs   med=1.48s        p(90)=2.07s        p(95)=2.34s        p(99)=7.97s        max=1m0s         count=281488
+     ✓ { phase:rush,method:POST }.....: avg=1.91s        min=3.65ms     med=1.75s        p(90)=2.47s        p(95)=2.99s        p(99)=6.19s        max=11.35s       count=154837
+     ✗ { phase:rush }.................: avg=1.93s        min=550.75µs   med=1.55s        p(90)=2.27s        p(95)=2.69s        p(99)=6.37s        max=1m0s         count=554217
+     http_req_failed..................: 0.04%   ✓ 223         ✗ 557199
+     ✓ { phase:rush }.................: 0.00%   ✓ 18          ✗ 554199
+     http_req_receiving...............: avg=2.37ms       min=0s         med=59.81µs      p(90)=778.91µs     p(95)=2.22ms       p(99)=8.37ms       max=4.68s        count=557422
+     http_req_sending.................: avg=165.86µs     min=5.73µs     med=18.85µs      p(90)=49.72µs      p(95)=228.44µs     p(99)=2.14ms       max=1.01s        count=557422
+     http_req_tls_handshaking.........: avg=0s           min=0s         med=0s           p(90)=0s           p(95)=0s           p(99)=0s           max=0s           count=557422
+     http_req_waiting.................: avg=2.1s         min=418.78µs   med=1.55s        p(90)=2.29s        p(95)=2.81s        p(99)=8.66s        max=1m0s         count=557422
+     http_reqs........................: 557422  1088.887101/s
+     ✓ { phase:rush }.................: 554217  1082.626345/s
+     ✓ { status:0 }...................: 223     0.435616/s
+     ✓ { status:201 }.................: 129747  253.452204/s
+     ✓ { status:409 }.................: 25090   49.01166/s
+     ✓ { status:422 }.................: 0       0/s
+     ✓ { status:429 }.................: 0       0/s
+     ✓ { status:500 }.................: 0       0/s
+     ✓ { status:502 }.................: 0       0/s
+     ✓ { status:503 }.................: 0       0/s
+     ✓ { status:504 }.................: 0       0/s
+     idempotent_replays...............: 14093   27.529746/s
+     iteration_duration...............: avg=10.26s       min=2.01s      med=8.57s        p(90)=10.54s       p(95)=11.92s       p(99)=1m32s        max=1m52s        count=140948
+     iterations.......................: 140948  275.332619/s
+     login_duration_ms................: avg=32182.033211 min=195.815134 med=31533.193423 p(90)=58395.513913 p(95)=59997.245102 p(99)=60121.401031 max=60518.860335 count=3205  
+   ✗ login_time_to_token_ms...........: avg=30314.705333 min=196        med=30061        p(90)=54570.3      p(95)=57511.65     p(99)=59766.16     max=60069        count=3000  
+     rejected.........................: 0       0/s
+     ✓ { group:login }................: 0       0/s
+     ✓ { group:read }.................: 0       0/s
+     ✓ { group:write }................: 0       0/s
+   ✓ replay_mismatch..................: 0       0/s
+     vu_time_to_201_ms................: avg=111137.805   min=92668      med=111458       p(90)=124261.7     p(95)=125997       p(99)=134029.37    max=146171       count=3000  
+     vu_time_to_token_ms..............: avg=49531.135333 min=227        med=49074.5      p(90)=85821        p(95)=96869.05     p(99)=100159.15    max=101490       count=3000  
+     vus..............................: 7       min=0         max=3000
+     vus_max..........................: 3000    min=2149      max=3000
+
+ vu_time_to_token_ms: p95 = 96869 ms (3000/3000 VU)
+ vu_time_to_201_ms: p95 = 125997 ms (3000/3000 VU)
+
+time="2026-12-08T20:00:44Z" level=error msg="thresholds on metrics 'http_req_duration{phase:rush}, login_time_to_token_ms' have been crossed"
