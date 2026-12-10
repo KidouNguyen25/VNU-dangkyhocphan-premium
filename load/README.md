@@ -12,6 +12,7 @@ Thư mục chứa kịch bản k6, script kiểm thử đồng thời và script
 | `scripts/concurrent_test.sh` | Nhiều request cùng đăng ký một lớp |
 | `scripts/run_invariants.sh` | Chạy `docker/verify/invariants.sql` |
 | `notebooks/` | Notebook chạy toàn bộ trên Kaggle hoặc Colab |
+| `notebooks/loadtest_login_kaggle.ipynb`, `phase2/` | Pha 2: đo trước và sau cải tiến đăng nhập trên Kaggle (`phase2/login_bench.py`, `phase2/BcryptBench.java`) |
 
 Nhóm dùng k6 vì kịch bản viết bằng JavaScript, máy phát tải tốn ít tài nguyên hơn JMeter và có sẵn ramping VU.
 
