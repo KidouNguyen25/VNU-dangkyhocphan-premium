@@ -78,7 +78,7 @@ Gọi `POST /api/v1/enrollments` với header `Idempotency-Key: demo-sv00001-001
 { "sectionIds": [3] }
 ```
 
-Kết quả 201, không có header `X-Idempotent-Replay`:
+Phản hồi lần đầu trả 201 và có header `X-Idempotent-Replay: false`.
 
 ```json
 { "items": [ { "enrollmentId": 1, "sectionId": 3, "createdAt": "2026-..." } ] }
@@ -88,7 +88,7 @@ Ghi lại `enrollmentId` để dùng ở bước 10.
 
 ### 8. Gửi lại cùng key (1 phút)
 
-Giữ nguyên header và body của bước 7, chọn Execute lần nữa. Kết quả vẫn là 201 với body giống bước 7 và có thêm header `X-Idempotent-Replay: true`. Như vậy, khi người dùng bấm hai lần hoặc request bị gửi lại, hệ thống không tạo thêm lượt đăng ký.
+Giữ nguyên header và body của bước 7, chọn Execute lần nữa. Phản hồi vẫn trả 201 với body giống bước 7 và giá trị `X-Idempotent-Replay: true`. Hệ thống trả kết quả đã lưu cho lượt đăng ký đó.
 
 ### 9. Lớp đầy (2 phút)
 
@@ -120,7 +120,7 @@ Gửi lại đúng request ở bước 10. Kết quả 404 `ENROLLMENT_NOT_FOUND
 | 4 | `GET /me` | 200, `role=STUDENT` |
 | 5 | `GET /registration` | 200, `status=OPEN` |
 | 6 | `GET /sections` | 200, lọc `hasSeats` |
-| 7 | `POST /enrollments` | 201 |
+| 7 | `POST /enrollments` | 201, `X-Idempotent-Replay: false` |
 | 8 | `POST /enrollments` cùng key | 201, `X-Idempotent-Replay: true` |
 | 9 | `POST /enrollments` lớp 11 | 409 `SECTION_FULL` |
 | 10 | `DELETE /enrollments/{id}` | 204 |

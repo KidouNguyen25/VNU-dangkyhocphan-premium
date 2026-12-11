@@ -33,7 +33,7 @@ Mọi lỗi có dạng `{"code":"...","message":"...","details":...}`.
 | TC01 | Sinh viên đăng nhập | Đợt `OPEN`, đang trong giờ đăng nhập | 200, có `accessToken`, `tokenType` = `Bearer`, `expiresIn` = 3600 |
 | TC02 | Sinh viên đăng nhập ngoài giờ | `login_opens_at` đặt ở tương lai | 403 `LOGIN_NOT_OPEN` |
 | TC03 | Admin đăng nhập khi đợt đang mở | Đợt `OPEN`, trong `[opensAt, closesAt)` | 403 `ADMIN_LOGIN_LOCKED` |
-| TC04 | Đăng ký một lớp | SV00001 chưa đăng ký gì, lớp 1 còn chỗ | 201, `items[0].sectionId` = 1, không có header `X-Idempotent-Replay` |
+| TC04 | Đăng ký một lớp | SV00001 chưa đăng ký gì, lớp 1 còn chỗ | 201, `items[0].sectionId` = 1, có `X-Idempotent-Replay: false` |
 | TC05 | Lớp đầy | SV00002 và SV00003 đã đăng ký lớp 11 (sĩ số 2) | 409 `SECTION_FULL` |
 | TC06 | Đăng ký lại lớp đã có | Sau TC04, gửi lớp 1 với key mới | 409 `SECTION_ALREADY_ENROLLED` |
 | TC07 | Lớp khác cùng học phần | Sau TC04, gửi lớp 2 (cũng INT3001) | 409 `COURSE_ALREADY_ENROLLED` |
@@ -122,19 +122,21 @@ Chạy theo thứ tự TC01, TC03, TC04 đến TC12, TC14, TC02. TC06, TC07, TC0
 
 ## Kết quả
 
+W4 chạy trên commit `d7683e3` với dữ liệu mẫu mới, cache đọc TTL 1 giây và admission control tắt.
+
 | Mã | Kết quả (Đạt / Không đạt / Bỏ qua) | Ngày chạy | Ghi chú |
 | --- | --- | --- | --- |
-| TC01 | | | |
-| TC02 | | | |
-| TC03 | | | |
-| TC04 | | | |
-| TC05 | | | |
-| TC06 | | | |
-| TC07 | | | |
-| TC08 | | | |
-| TC09 | | | |
-| TC10 | | | |
-| TC11 | | | |
-| TC12 | | | |
-| TC13 | | | |
-| TC14 | | | |
+| TC01 | Đạt | 2026-12-10 | 200, có `accessToken`, `tokenType=Bearer`, `expiresIn=3600`. |
+| TC02 | Đạt | 2026-12-10 | 403 `LOGIN_NOT_OPEN`. Dời cả `login_opens_at` và `opens_at` để thỏa ràng buộc DB, chờ 1,2 giây rồi thử và khôi phục cả hai mốc. |
+| TC03 | Đạt | 2026-12-10 | 403 `ADMIN_LOGIN_LOCKED`. |
+| TC04 | Đạt | 2026-12-10 | 201, `sectionId=1`, có `X-Idempotent-Replay: false` ở lần đầu. |
+| TC05 | Đạt | 2026-12-10 | 409 `SECTION_FULL` sau khi hai sinh viên lấp đầy lớp 11. |
+| TC06 | Đạt | 2026-12-10 | 409 `SECTION_ALREADY_ENROLLED`. |
+| TC07 | Đạt | 2026-12-10 | 409 `COURSE_ALREADY_ENROLLED`. |
+| TC08 | Đạt | 2026-12-10 | 422 `SESSION_CONFLICT`. |
+| TC09 | Đạt | 2026-12-10 | 422 `CREDIT_LIMIT_EXCEEDED`. DB có 0 lượt đăng ký của SV00004. |
+| TC10 | Đạt | 2026-12-10 | Cả hai lần 201, body giống nhau, lần hai có `X-Idempotent-Replay: true`. |
+| TC11 | Đạt | 2026-12-10 | 409 `IDEMPOTENCY_KEY_REUSED`. |
+| TC12 | Đạt | 2026-12-10 | 204. Sau 1,2 giây, `enrolledCount` của lớp 1 giảm từ 1 xuống 0. |
+| TC13 | — | — | Ca tải đồng thời chạy riêng. Bảng W4 chưa có kết quả. |
+| TC14 | Đạt | 2026-12-10 | 404 `ENROLLMENT_NOT_FOUND`. |
