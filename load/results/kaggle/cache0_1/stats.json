@@ -1,0 +1,94 @@
+{
+  "total_requests": 53782,
+  "duration_s": 121.0,
+  "throughput_avg_rps": 444.5,
+  "throughput_peak_rps": 1100,
+  "latency_ms": {
+    "p50": 604.5,
+    "p95": 4350.4,
+    "p99": 8254.7,
+    "max": 13668.5
+  },
+  "enroll_flow_latency_ms": {
+    "p50": 585.7,
+    "p95": 2920.1,
+    "p99": 7119.1,
+    "max": 10400.5
+  },
+  "success_2xx": 53770,
+  "non_2xx_rate_pct": 0.02,
+  "error_rate_excl_business_pct": 0.0,
+  "status_counts": {
+    "200": 18598,
+    "201": 17586,
+    "204": 17586,
+    "409": 12
+  },
+  "login_ms": {
+    "p50": 7297.8,
+    "p95": 11650.2,
+    "p99": 12516.9,
+    "max": 13668.5
+  },
+  "login_requests": 1000,
+  "login_non_200_pct": 0.0,
+  "enroll_requests": 17598,
+  "per_endpoint_ms": {
+    "DELETE /enrollments/{id}": {
+      "p50": 560.6,
+      "p95": 2467.9,
+      "p99": 6723.4,
+      "max": 9249.3,
+      "n": 17586
+    },
+    "GET /sections": {
+      "p50": 593.1,
+      "p95": 3709.6,
+      "p99": 7192.9,
+      "max": 9379.3,
+      "n": 17598
+    },
+    "POST /auth/login": {
+      "p50": 7297.8,
+      "p95": 11650.2,
+      "p99": 12516.9,
+      "max": 13668.5,
+      "n": 1000
+    },
+    "POST /enrollments": {
+      "p50": 614.5,
+      "p95": 2933.3,
+      "p99": 7254.9,
+      "max": 10400.5,
+      "n": 17598
+    }
+  },
+  "idempotent_replays": 0,
+  "resources": {
+    "java_cpu_peak_pct": 383.8,
+    "java_cpu_mean_pct": 211.1,
+    "java_rss_peak_mb": 652.3,
+    "pg_rss_peak_mb": 872.8,
+    "system_cpu_peak_pct": 100.0,
+    "system_cpu_mean_pct": 86.5,
+    "pg_connections_peak": 22
+  },
+  "environment": {
+    "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "ram_gb": 31.3,
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "k6": "k6 v0.54.0 (commit/baba871c8a, go1.23.1, linux/amd64)",
+    "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+    "git_hash": "542c9be",
+    "k6_script": "enroll_only.js",
+    "db_pool_size": 20,
+    "cache_ttl_ms": 0,
+    "db_connection_timeout_ms": 5000,
+    "vus": 1000,
+    "students": 1000,
+    "k6_exit_code": 99,
+    "started_utc": "2026-12-09 02:34:55",
+    "ended_utc": "2026-12-09 02:36:58"
+  }
+}

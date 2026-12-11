@@ -1,0 +1,98 @@
+{
+  "total_requests": 103282,
+  "duration_s": 560.0,
+  "throughput_avg_rps": 184.4,
+  "throughput_peak_rps": 1266,
+  "latency_ms": {
+    "p50": 7855.6,
+    "p95": 61011.4,
+    "p99": 89705.6,
+    "max": 102590.4
+  },
+  "enroll_flow_latency_ms": {
+    "p50": 2216.5,
+    "p95": 60544.3,
+    "p99": 88262.7,
+    "max": 97843.9
+  },
+  "success_2xx": 64709,
+  "non_2xx_rate_pct": 37.35,
+  "error_rate_excl_business_pct": 24.54,
+  "status_counts": {
+    "0": 25341,
+    "200": 36096,
+    "201": 14888,
+    "204": 13725,
+    "409": 12557,
+    "422": 675
+  },
+  "login_ms": {
+    "p50": 53780.3,
+    "p95": 76121.8,
+    "p99": 98714.0,
+    "max": 102590.4
+  },
+  "login_requests": 11117,
+  "login_non_200_pct": 35.14,
+  "enroll_requests": 37803,
+  "per_endpoint_ms": {
+    "DELETE /enrollments/{id}": {
+      "p50": 1212.5,
+      "p95": 60609.7,
+      "p99": 89788.4,
+      "max": 97655.5,
+      "n": 14883
+    },
+    "GET /sections": {
+      "p50": 6973.7,
+      "p95": 60784.1,
+      "p99": 89391.0,
+      "max": 97843.9,
+      "n": 39479
+    },
+    "POST /auth/login": {
+      "p50": 53780.3,
+      "p95": 76121.8,
+      "p99": 98714.0,
+      "max": 102590.4,
+      "n": 11117
+    },
+    "POST /enrollments": {
+      "p50": 2537.4,
+      "p95": 60177.8,
+      "p99": 75803.0,
+      "max": 97534.0,
+      "n": 37803
+    }
+  },
+  "idempotent_replays": 0,
+  "resources": {
+    "java_cpu_peak_pct": 403.8,
+    "java_cpu_mean_pct": 308.0,
+    "java_rss_peak_mb": 945.5,
+    "pg_rss_peak_mb": 1075.4,
+    "system_cpu_peak_pct": 100.0,
+    "system_cpu_mean_pct": 96.2,
+    "pg_connections_peak": 22
+  },
+  "environment": {
+    "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "ram_gb": 31.3,
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "k6": "k6 v0.54.0 (commit/baba871c8a, go1.23.1, linux/amd64)",
+    "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+    "git_hash": "c3b5db9",
+    "k6_script": "enroll_only.js",
+    "db_pool_size": 20,
+    "cache_ttl_ms": 1000,
+    "db_connection_timeout_ms": 5000,
+    "tomcat_max_connections": 20000,
+    "tomcat_accept_count": 2048,
+    "vus": 10000,
+    "students": 10000,
+    "k6_exit_code": 99,
+    "started_utc": "2026-12-09 06:45:45",
+    "ended_utc": "2026-12-09 06:55:11"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "violating_rows_per_invariant": {
+    "a": 0,
+    "b": 0,
+    "c": 0,
+    "d": 0,
+    "e": 0,
+    "f": 0,
+    "g": 0
+  },
+  "result": "PASS",
+  "enrollment_total": 0,
+  "enrollment_enrolled": 0,
+  "idempotency_total": 12608,
+  "idempotency_processing": 0,
+  "students_with_enrollment": 0
+}
