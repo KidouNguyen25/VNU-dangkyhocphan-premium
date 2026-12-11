@@ -553,7 +553,12 @@ def analyze_s2(path, duration):
            "timeout": _counter(df, "login_timeout"), "error": _counter(df, "login_error"),
            "dropped": _counter(df, "dropped_iterations"),
            "vus_max": _gauge_max(df, "vus")}
-    row["ok_per_s"] = round(row["ok"] / duration, 1)
+    # Chỉ đếm lượt 200 hoàn tất trong cửa sổ có tải: bản không giới hạn còn trả lời tiếp cả phút sau khi
+    # ngừng gửi, chia tổng số 200 cho thời lượng sẽ thổi phồng thông lượng.
+    t0 = float(req.timestamp.min()) if n else 0.0
+    done_ok = req[req.status == 200].timestamp.astype(float)
+    row["ok_per_s"] = round(int((done_ok < t0 + duration).sum()) / duration, 1)
+    row["span_s"] = round(float(req.timestamp.max()) - t0 + 1, 1) if n else 0.0
     row["busy_pct"] = round(100 * row["busy"] / n, 1) if n else 0.0
     row["fail_pct"] = round(100 * (row["timeout"] + row["error"]) / n, 2) if n else 0.0
     row.update({f"ok_{k}_ms": v for k, v in _lat(ok).items()})

@@ -30,7 +30,9 @@ export const options = {
       rate: RATE,
       timeUnit: '1s',
       duration: DURATION,
-      preAllocatedVUs: Math.min(MAX_VUS, Math.max(10, RATE * 2)),
+      // Tạo sẵn đủ VU: khi bản không giới hạn bị nghẽn, mỗi lượt giữ VU hàng chục giây và k6 không kịp
+      // tạo thêm giữa chừng, sẽ bỏ lượt đến (dropped_iterations) và làm nhẹ tải thật.
+      preAllocatedVUs: MAX_VUS,
       maxVUs: MAX_VUS,
       // Cho các lượt đang chờ chạy hết thời hạn 60 s của k6 thay vì bị cắt giữa chừng.
       gracefulStop: '65s',
