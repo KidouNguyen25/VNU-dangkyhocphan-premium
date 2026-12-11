@@ -1,0 +1,102 @@
+{
+  "total_requests": 14617,
+  "duration_s": 120.0,
+  "throughput_avg_rps": 121.8,
+  "throughput_peak_rps": 395,
+  "latency_ms": {
+    "p50": 5946.5,
+    "p95": 12576.7,
+    "p99": 15298.5,
+    "max": 18475.2
+  },
+  "enroll_flow_latency_ms": {
+    "p50": 5380.3,
+    "p95": 9837.6,
+    "p99": 11034.3,
+    "max": 12797.0
+  },
+  "success_2xx": 14617,
+  "non_2xx_rate_pct": 0.0,
+  "error_rate_excl_business_pct": 0.0,
+  "status_counts": {
+    "200": 8976,
+    "201": 2890,
+    "204": 2751
+  },
+  "login_ms": {
+    "p50": 9956.2,
+    "p95": 15266.1,
+    "p99": 16569.5,
+    "max": 18475.2
+  },
+  "login_requests": 3037,
+  "login_non_200_pct": 0.0,
+  "enroll_requests": 2890,
+  "per_endpoint_ms": {
+    "DELETE /enrollments/{id}": {
+      "p50": 5295.5,
+      "p95": 9402.6,
+      "p99": 10859.2,
+      "max": 12797.0,
+      "n": 2751
+    },
+    "GET /registration": {
+      "p50": 5812.0,
+      "p95": 9965.8,
+      "p99": 11254.1,
+      "max": 12600.2,
+      "n": 2993
+    },
+    "GET /sections": {
+      "p50": 4956.1,
+      "p95": 9655.7,
+      "p99": 10958.7,
+      "max": 11844.2,
+      "n": 2946
+    },
+    "POST /auth/login": {
+      "p50": 9956.2,
+      "p95": 15266.1,
+      "p99": 16569.5,
+      "max": 18475.2,
+      "n": 3037
+    },
+    "POST /enrollments": {
+      "p50": 5326.0,
+      "p95": 10105.7,
+      "p99": 11081.7,
+      "max": 12529.3,
+      "n": 2890
+    }
+  },
+  "idempotent_replays": 0,
+  "resources": {
+    "java_cpu_peak_pct": 386.9,
+    "java_cpu_mean_pct": 346.1,
+    "java_rss_peak_mb": 550.1,
+    "pg_rss_peak_mb": 704.9,
+    "system_cpu_peak_pct": 100.0,
+    "system_cpu_mean_pct": 96.8,
+    "pg_connections_peak": 21
+  },
+  "environment": {
+    "os": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "cpu_count": 4,
+    "ram_gb": 31.3,
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "k6": "k6 v0.54.0 (commit/baba871c8a, go1.23.1, linux/amd64)",
+    "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+    "git_hash": "55918c7",
+    "k6_script": "full_scenario.js",
+    "db_pool_size": 20,
+    "cache_ttl_ms": 1000,
+    "db_connection_timeout_ms": 5000,
+    "tomcat_max_connections": 20000,
+    "tomcat_accept_count": 2048,
+    "vus": 1000,
+    "students": 1000,
+    "k6_exit_code": 99,
+    "started_utc": "2026-12-11 11:24:34",
+    "ended_utc": "2026-12-11 11:26:36"
+  }
+}
