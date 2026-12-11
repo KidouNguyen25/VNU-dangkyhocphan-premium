@@ -180,3 +180,43 @@ Nhận xét:
 - **Tăng giới hạn Tomcat có tác dụng.** Không còn lỗi kết nối TCP nào. Lỗi chuyển hết sang dạng chờ quá 60 s.
 - **Dữ liệu vẫn đúng.** Bất biến 7/7 ở mọi mức. 1347 đăng ký còn lại là của các VU bị dừng giữa lúc đăng ký và hủy khi hết giờ, và các bất biến vẫn khớp.
 - So với máy 16 CPU ở local (cùng commit, p95 7.3 s, lỗi 0.05 %), giới hạn ở đây là phần cứng. Muốn chịu được 10 000 người dùng cần nhiều CPU hơn, hoặc tách k6 ra máy khác. Ngoài ra cần giảm chi phí đăng nhập, ví dụ giảm cost BCrypt hoặc giới hạn số lượt đăng nhập xử lý đồng thời, và **giới hạn hàng đợi**: trả 503 sớm thay vì để request chờ tới 60 s.
+
+## So với pha 1: `full_scenario.js` trên Kaggle, 2026-12-11
+
+Notebook `loadtest_kaggle.ipynb`, nhánh `feature/duckysayhello` (commit `55918c7`), `full_scenario.js`, 1000 VU, 1000 SV, cache 1 s, `DB_POOL_SIZE=20`, Tomcat 20000/2048. Máy 4 CPU, k6, API và PostgreSQL chạy chung máy, giống pha 1. Số pha 1 lấy từ `docs/load-test-report.md` (commit `8ae5d7e`). Dữ liệu gốc ở `load/results/kaggle/full_scenario/`.
+
+### Lượt chính 1000 VU
+
+| Chỉ số | Pha 1 | Pha 2 | Chênh |
+|---|---|---|---|
+| Tổng yêu cầu | 13 863 | 14 617 | +5 % |
+| req/s trung bình / đỉnh | 114.6 / 355 | 121.8 / 395 | +6 % |
+| p95 / p99 toàn hệ thống | 13 418 / 16 289 ms | 12 577 / 15 299 ms | −6 % |
+| Đăng nhập p50 / p95 | 10 633 / 16 227 ms | 9 956 / 15 266 ms | −6 % |
+| Lỗi | 0.03 % (1 lỗi 500, 3 lỗi 503) | 0 % | |
+| CPU toàn máy TB / Java TB | 98.0 % / 347 % | 96.8 % / 346 % | |
+| Bất biến | PASS | PASS (7/7, 0 `PROCESSING`) | |
+
+### Quét 50–500 VU
+
+| VU | p95 pha 1 (ms) | p95 pha 2 (ms) | req/s pha 1 | req/s pha 2 | Đạt QC pha 2 |
+|---|---|---|---|---|---|
+| 50 | 137 | 128 | 86.6 | 87.3 | ĐẠT |
+| 100 | 1 795 | 1 569 | 115.3 | 120.5 | ĐẠT |
+| 150 | 3 194 | 3 127 | 124.2 | 127.1 | KHÔNG ĐẠT |
+| 200 | 4 120 | 4 018 | 130.9 | 136.0 | KHÔNG ĐẠT |
+| 250 | 5 363 | 5 182 | 136.7 | 138.7 | KHÔNG ĐẠT |
+| 300 | 5 853 | 5 902 | 130.3 | 143.2 | KHÔNG ĐẠT |
+| 350 | 6 391 | 6 226 | 138.3 | 142.1 | KHÔNG ĐẠT |
+| 400 | 6 707 | 6 511 | 140.3 | 144.0 | KHÔNG ĐẠT |
+| 450 | 7 216 | 7 016 | 139.8 | 144.1 | KHÔNG ĐẠT |
+| 500 | 7 775 | 7 311 | 137.0 | 143.6 | KHÔNG ĐẠT |
+
+Mức tải chịu được: 100 VU ở cả hai pha.
+
+Nhận xét:
+
+- **Với cách đo của pha 1, pha 2 chỉ nhanh hơn khoảng 3–6 %**, và không dời được điểm gãy (vẫn 100 VU). Khoảng chênh này nhỏ hơn độ dao động giữa các lần chạy Kaggle: ba lần chạy 1000 VU ở pha 1 cho p95 từ 12.5 s đến 18.7 s. Vì vậy chưa thể khẳng định đây là cải thiện thật.
+- Lý do: `full_scenario.js` đăng nhập lại ở mỗi vòng, nên khoảng một phần năm số yêu cầu là băm BCrypt, và phần này chiếm gần hết CPU (máy 97 %, Java 346 %). Các thay đổi pha 2 (cache `GET /sections` và `/registration`, 503 + `Retry-After`, giới hạn Tomcat) nằm ở luồng đăng ký, không chạm vào đăng nhập. Luồng đăng ký phải chờ CPU chung nên cũng chậm theo (p95 9.8 s).
+- Cải thiện của pha 2 chỉ thấy khi đo riêng luồng đăng ký bằng `enroll_only.js`: cache 1 s tăng 390 lên 428 req/s ở 1000 VU (mục Kaggle có và không có cache). Sau khi hết pha đăng nhập ở lượt 10 000 VU, luồng đăng ký đạt khoảng 970 req/s, p95 2.3 s.
+- Muốn `full_scenario.js` cải thiện rõ thì phải giảm chi phí đăng nhập (cost BCrypt, giới hạn đăng nhập đồng thời) hoặc thêm CPU. Phần đăng nhập không thuộc phạm vi luồng đăng ký.
