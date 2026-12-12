@@ -1,0 +1,226 @@
+{
+  "config": {
+    "repo_url": "https://github.com/KhoiTran05/VNU-dangkyhocphan-premium.git",
+    "new_ref": "feat/login-gate",
+    "base_ref": "11bbb13",
+    "work": "/tmp/dkhp2",
+    "out": "/kaggle/working",
+    "students": 10000,
+    "student_password": "LoadTest2026",
+    "k6_version": "0.54.0",
+    "java_opts": [
+      "-Xmx2g"
+    ],
+    "reps": 2,
+    "variants": [
+      {
+        "name": "truoc",
+        "ref": "base",
+        "env": {},
+        "label": "Trước (pha 1)"
+      },
+      {
+        "name": "sau",
+        "ref": "new",
+        "env": {},
+        "label": "Sau: P = CPU-1, Q = 30, Retry-After thích ứng"
+      },
+      {
+        "name": "sau-P2",
+        "ref": "new",
+        "env": {
+          "LOGIN_MAX_CONCURRENT": "2"
+        },
+        "label": "Sau: P = 2"
+      },
+      {
+        "name": "sau-P4",
+        "ref": "new",
+        "env": {
+          "LOGIN_MAX_CONCURRENT": "4"
+        },
+        "label": "Sau: P = 4"
+      },
+      {
+        "name": "sau-R1",
+        "ref": "new",
+        "env": {
+          "LOGIN_RETRY_AFTER_MAX": "1"
+        },
+        "label": "Sau: Retry-After cố định 1 s"
+      }
+    ],
+    "warmup_seconds": 20,
+    "idle_cpu_pct": 10.0,
+    "s2_rates": [
+      20,
+      40,
+      60,
+      80,
+      100
+    ],
+    "s2_duration": 60,
+    "s2_variants": [
+      "truoc",
+      "sau",
+      "sau-P2",
+      "sau-P4"
+    ],
+    "s3_students": 10000,
+    "s3_rate": 100,
+    "s3_deadline": 600,
+    "s3_variants": [
+      "truoc",
+      "sau",
+      "sau-R1",
+      "sau-P4"
+    ],
+    "s1_vus": [
+      100,
+      300,
+      500,
+      1000
+    ],
+    "s1_variants": [
+      "truoc",
+      "sau"
+    ],
+    "profile_vus": 500,
+    "profile_variants": [
+      "truoc",
+      "sau"
+    ]
+  },
+  "commits": {
+    "new": "a393f86",
+    "base": "11bbb13"
+  },
+  "students_in_db": 10000,
+  "hardware": {
+    "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+    "python": "3.13.18",
+    "cpu_count": 4,
+    "Model name": "Intel(R) Xeon(R) CPU @ 2.20GHz",
+    "Thread(s) per core": "2",
+    "Core(s) per socket": "2",
+    "Socket(s)": "1",
+    "L3 cache": "55 MiB (1 instance)",
+    "mem_total_mb": 32098,
+    "java": "openjdk version \"21.0.12.1\" 2026-08-18",
+    "postgres": "psql (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1)",
+    "k6": "k6 v0.54.0 (commit/baba871c8a, go1.23.1, linux/amd64)",
+    "ulimit_n": 1048576
+  },
+  "bcrypt": [
+    {
+      "kind": "env",
+      "cpus": 4,
+      "java": "21.0.12.1"
+    },
+    {
+      "kind": "single",
+      "cost": 8,
+      "ms_per_hash": 31.18
+    },
+    {
+      "kind": "single",
+      "cost": 10,
+      "ms_per_hash": 124.59
+    },
+    {
+      "kind": "single",
+      "cost": 12,
+      "ms_per_hash": 495.21
+    },
+    {
+      "kind": "parallel",
+      "cost": 10,
+      "threads": 1,
+      "hashes": 41,
+      "seconds": 5.1,
+      "hashes_per_s": 8.0,
+      "mean_ms": 124.3,
+      "p95_ms": 125.0
+    },
+    {
+      "kind": "parallel",
+      "cost": 10,
+      "threads": 2,
+      "hashes": 80,
+      "seconds": 5.01,
+      "hashes_per_s": 16.0,
+      "mean_ms": 125.1,
+      "p95_ms": 126.5
+    },
+    {
+      "kind": "parallel",
+      "cost": 10,
+      "threads": 3,
+      "hashes": 107,
+      "seconds": 5.1,
+      "hashes_per_s": 21.0,
+      "mean_ms": 141.2,
+      "p95_ms": 151.3
+    },
+    {
+      "kind": "parallel",
+      "cost": 10,
+      "threads": 4,
+      "hashes": 136,
+      "seconds": 5.14,
+      "hashes_per_s": 26.5,
+      "mean_ms": 150.8,
+      "p95_ms": 153.8
+    },
+    {
+      "kind": "parallel",
+      "cost": 10,
+      "threads": 6,
+      "hashes": 134,
+      "seconds": 5.13,
+      "hashes_per_s": 26.1,
+      "mean_ms": 227.7,
+      "p95_ms": 304.3
+    },
+    {
+      "kind": "parallel",
+      "cost": 10,
+      "threads": 8,
+      "hashes": 137,
+      "seconds": 5.21,
+      "hashes_per_s": 26.3,
+      "mean_ms": 299.4,
+      "p95_ms": 308.2
+    },
+    {
+      "kind": "parallel",
+      "cost": 10,
+      "threads": 16,
+      "hashes": 140,
+      "seconds": 5.36,
+      "hashes_per_s": 26.1,
+      "mean_ms": 595.1,
+      "p95_ms": 692.2
+    },
+    {
+      "kind": "parallel",
+      "cost": 10,
+      "threads": 64,
+      "hashes": 169,
+      "seconds": 6.45,
+      "hashes_per_s": 26.2,
+      "mean_ms": 2160.3,
+      "p95_ms": 2617.0
+    },
+    {
+      "kind": "parallel",
+      "cost": 10,
+      "threads": 200,
+      "hashes": 219,
+      "seconds": 8.32,
+      "hashes_per_s": 26.3,
+      "mean_ms": 4117.6,
+      "p95_ms": 5022.4
+    }
+  ]
+}
