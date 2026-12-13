@@ -29,6 +29,12 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 app:
+  auth:
+    bcrypt:
+      enabled: ${AUTH_BCRYPT_ENABLED:true}
+      max-concurrent: ${AUTH_BCRYPT_MAX_CONCURRENT:8}
+      queue-capacity: ${AUTH_BCRYPT_QUEUE_CAPACITY:16}
+      max-wait: ${AUTH_BCRYPT_MAX_WAIT:200ms}
   jwt:
     secret: ${JWT_SECRET:}
   cors:
