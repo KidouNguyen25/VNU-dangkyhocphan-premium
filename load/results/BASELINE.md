@@ -220,3 +220,21 @@ Nhận xét:
 - Lý do: `full_scenario.js` đăng nhập lại ở mỗi vòng, nên khoảng một phần năm số yêu cầu là băm BCrypt, và phần này chiếm gần hết CPU (máy 97 %, Java 346 %). Các thay đổi pha 2 (cache `GET /sections` và `/registration`, 503 + `Retry-After`, giới hạn Tomcat) nằm ở luồng đăng ký, không chạm vào đăng nhập. Luồng đăng ký phải chờ CPU chung nên cũng chậm theo (p95 9.8 s).
 - Cải thiện của pha 2 chỉ thấy khi đo riêng luồng đăng ký bằng `enroll_only.js`: cache 1 s tăng 390 lên 428 req/s ở 1000 VU (mục Kaggle có và không có cache). Sau khi hết pha đăng nhập ở lượt 10 000 VU, luồng đăng ký đạt khoảng 970 req/s, p95 2.3 s.
 - Muốn `full_scenario.js` cải thiện rõ thì phải giảm chi phí đăng nhập (cost BCrypt, giới hạn đăng nhập đồng thời) hoặc thêm CPU. Phần đăng nhập không thuộc phạm vi luồng đăng ký.
+
+## Kaggle 4 vCPU: tách riêng từng thay đổi, `full_scenario.js` 1000 VU, 2026-12-15
+
+Kernel `load/kaggle_ablation/bench.py`, commit `4af3ab7`. 10 cấu hình × 3 lượt lặp, xen kẽ theo thứ tự xáo trộn; trước mỗi lần chạy xóa dữ liệu đăng ký và khởi động lại backend. Chỉ số chính: **lượt đăng ký thành công (201) mỗi giây**. Δ là trung vị và khoảng thấp nhất đến cao nhất của hiệu ghép cặp theo lượt lặp. Dữ liệu gốc ở `load/results/kaggle/ablation/`.
+
+- L: `LOGIN_MAX_CONCURRENT=4`, `LOGIN_WAIT_MS=0`
+- Q: `TOMCAT_THREADS_MAX=100`, `DB_CONNECTION_TIMEOUT_MS=2000`
+- C: `CACHE_TTL_MS=3000`
+- S: gộp truy vấn đăng ký/hủy thành một câu SQL
+
+| Thay đổi | Bật riêng, Δ đăng ký thành công/giây | Giữ trong bản ghép đủ bốn, Δ đăng ký thành công/giây | Kết luận |
+|---|---|---|---|
+| L | −6.49 [−7.00 đến −5.73] | −7.18 [−7.76 đến −6.18] | Có hại. Đăng nhập thành công chỉ còn 2.7 %, 88 % request là 503 |
+| Q | +0.27 [−0.38 đến +0.54] | −0.01 [−0.36 đến +0.09] | Không đổi thông lượng; bật riêng p95 −1.8 s |
+| C | −0.40 [−0.74 đến +0.59] | −0.27 [−0.31 đến +0.13] | Trong nhiễu; p95 đăng ký −1.0 s |
+| S | −0.03 [−0.35 đến +0.86] | −0.22 [−0.55 đến +0.15] | Trong nhiễu; p95 đăng ký −0.7 s |
+
+Gốc: 25.5 lượt đăng ký thành công/giây, p95 12.9 s, đăng nhập thành công 100 %. Q+C+S (không L): 25.8/giây (Δ +0.37 [+0.29 đến +0.40]), p95 11.6 s (Δ −1.9 s [−2.2 đến −0.3]). Bất biến 7/7 và 0 bản ghi `PROCESSING` ở cả 30 lần chạy.

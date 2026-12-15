@@ -50,6 +50,11 @@ app:
     max-concurrent: ${LOGIN_MAX_CONCURRENT:0}
     # Chờ tối đa bao lâu để tới lượt; quá thì trả 503 + Retry-After.
     wait-ms: ${LOGIN_WAIT_MS:500}
+    # Nhớ lần kiểm tra mật khẩu đúng (ms) để đăng nhập lại không phải băm BCrypt lại; 0 là tắt.
+    verify-cache-ttl-ms: ${LOGIN_VERIFY_CACHE_TTL_MS:0}
+  security:
+    # Cost BCrypt của hash giả (tài khoản không tồn tại); đặt bằng cost của hash mật khẩu đang lưu.
+    bcrypt-cost: ${BCRYPT_COST:10}
   rate-limit:
     ip: ${RATE_LIMIT_IP:600}
     account: ${RATE_LIMIT_ACCOUNT:120}
