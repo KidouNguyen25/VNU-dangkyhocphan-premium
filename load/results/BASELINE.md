@@ -238,3 +238,26 @@ Kernel `load/kaggle_ablation/bench.py`, commit `4af3ab7`. 10 cấu hình × 3 l�
 | S | −0.03 [−0.35 đến +0.86] | −0.22 [−0.55 đến +0.15] | Trong nhiễu; p95 đăng ký −0.7 s |
 
 Gốc: 25.5 lượt đăng ký thành công/giây, p95 12.9 s, đăng nhập thành công 100 %. Q+C+S (không L): 25.8/giây (Δ +0.37 [+0.29 đến +0.40]), p95 11.6 s (Δ −1.9 s [−2.2 đến −0.3]). Bất biến 7/7 và 0 bản ghi `PROCESSING` ở cả 30 lần chạy.
+
+## Kaggle 4 vCPU: vòng 2, chi phí đăng nhập, `full_scenario.js` 1000 VU, 2026-12-15
+
+Kernel `load/kaggle_ablation/bench2.py`, commit `5df3c70` (nhánh `feature/duckysayhello`). Gốc = Q+C+S của vòng 1. Mỗi tài khoản có hash riêng (salt riêng). 8 cấu hình × 3 lượt lặp, chạy xen kẽ. Dữ liệu gốc ở `load/results/kaggle/ablation2/`. Giải thích kỹ thuật ở `docs/phase-2-performance.md`.
+
+- V: `LOGIN_VERIFY_CACHE_TTL_MS=600000`
+- B: hash cost 8, `BCRYPT_COST=8`
+- W: `LOGIN_MAX_CONCURRENT=4`, `LOGIN_WAIT_MS=30000`, `TOMCAT_THREADS_MAX=1200`
+
+| Thay đổi | Bật riêng, Δ đăng ký thành công/giây | Giữ trong bản ghép đủ ba, Δ đăng ký thành công/giây | Kết luận |
+|---|---|---|---|
+| V | **+101.04** [+98.74 đến +111.78] | **+58.40** [+56.88 đến +69.17] | Tác dụng lớn nhất; p95 13.1 → 2.8 s |
+| B | +43.96 [+40.70 đến +46.22] | +3.51 [−0.23 đến +16.12] | Rõ khi đứng riêng, nhỏ khi đã có V; cần quyết định bảo mật |
+| W | −2.02 [−2.17 đến −1.18] | −42.91 [−45.03 đến −40.06] | Có hại: p95 30 s, 10 % đăng nhập hết hạn chờ |
+
+| Cấu hình | Đăng ký thành công/giây | req/s | p95 / p99 | Lỗi |
+|---|---|---|---|---|
+| Gốc (Q+C+S) | 24.1 | 123.1 | 13.1 s / 14.8 s | 0 % |
+| +V | 124.9 | 624.3 | 2.8 s / 7.6 s | 0 % |
+| +B | 68.1 | 341.7 | 3.3 s / 4.0 s | 0 % |
+| **V+B** | **174.4** | **871.9** | **1.2 s / 1.6 s** | **0 %** |
+
+V+B so với gốc: Δ +150.3 [+148.8 đến +157.7] lượt/giây, p95 −11.9 s. Bất biến 7/7 và 0 `PROCESSING` ở cả 24 lần chạy.
