@@ -19,6 +19,7 @@ import vn.edu.vnu.registration.data.metrics.QueryTimer;
 import vn.edu.vnu.registration.domain.RegistrationService;
 import vn.edu.vnu.registration.domain.TtlCache;
 import vn.edu.vnu.registration.domain.auth.AuthService;
+import vn.edu.vnu.registration.domain.auth.LimitedPasswordVerifier;
 import vn.edu.vnu.registration.domain.auth.RegistrationPeriodService;
 import vn.edu.vnu.registration.domain.auth.model.Identity;
 import vn.edu.vnu.registration.domain.auth.model.Token;
@@ -84,10 +85,14 @@ public class BackendConfig {
             AccountRepository aRepo,
             RegistrationPeriodRepository rRepo,
             ObjectProvider<TokenGateway> tokens,
-            Clock clock
+            Clock clock,
+            @Value("${app.login.max-concurrent:0}") int loginMaxConcurrent,
+            @Value("${app.login.wait-ms:500}") long loginWaitMs
     ) {
         var encoder = new BCryptPasswordEncoder(10);
-        return new AuthService(aRepo, rRepo, tokens.getIfAvailable(BackendConfig::missingTokenGateway), encoder::matches, encoder.encode(UUID.randomUUID().toString()), clock);
+        // Giới hạn số lượt BCrypt chạy cùng lúc để đăng nhập không chiếm hết CPU của các request khác; 0 là không giới hạn.
+        var passwords = LimitedPasswordVerifier.wrap(encoder::matches, loginMaxConcurrent, loginWaitMs);
+        return new AuthService(aRepo, rRepo, tokens.getIfAvailable(BackendConfig::missingTokenGateway), passwords, encoder.encode(UUID.randomUUID().toString()), clock);
     }
 
     @Bean

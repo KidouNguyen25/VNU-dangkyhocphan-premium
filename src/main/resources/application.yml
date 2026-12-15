@@ -45,6 +45,11 @@ app:
   cache:
     # Thời gian giữ kết quả GET /sections và GET /registration trong bộ nhớ; 0 là tắt cache.
     ttl-ms: ${CACHE_TTL_MS:1000}
+  login:
+    # Số lượt kiểm tra mật khẩu (BCrypt) chạy cùng lúc; 0 là không giới hạn. Nên đặt bằng số CPU.
+    max-concurrent: ${LOGIN_MAX_CONCURRENT:0}
+    # Chờ tối đa bao lâu để tới lượt; quá thì trả 503 + Retry-After.
+    wait-ms: ${LOGIN_WAIT_MS:500}
   rate-limit:
     ip: ${RATE_LIMIT_IP:600}
     account: ${RATE_LIMIT_ACCOUNT:120}
