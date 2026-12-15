@@ -19,6 +19,7 @@ import vn.edu.vnu.registration.data.metrics.QueryTimer;
 import vn.edu.vnu.registration.domain.RegistrationService;
 import vn.edu.vnu.registration.domain.TtlCache;
 import vn.edu.vnu.registration.domain.auth.AuthService;
+import vn.edu.vnu.registration.domain.auth.CachingPasswordVerifier;
 import vn.edu.vnu.registration.domain.auth.LimitedPasswordVerifier;
 import vn.edu.vnu.registration.domain.auth.RegistrationPeriodService;
 import vn.edu.vnu.registration.domain.auth.model.Identity;
@@ -87,11 +88,16 @@ public class BackendConfig {
             ObjectProvider<TokenGateway> tokens,
             Clock clock,
             @Value("${app.login.max-concurrent:0}") int loginMaxConcurrent,
-            @Value("${app.login.wait-ms:500}") long loginWaitMs
+            @Value("${app.login.wait-ms:500}") long loginWaitMs,
+            @Value("${app.login.verify-cache-ttl-ms:0}") long verifyCacheTtlMs,
+            @Value("${app.security.bcrypt-cost:10}") int bcryptCost
     ) {
-        var encoder = new BCryptPasswordEncoder(10);
+        // Cost chỉ quyết định hash giả cho tài khoản không tồn tại; phải bằng cost của hash thật để thời gian trả lời như nhau.
+        var encoder = new BCryptPasswordEncoder(bcryptCost);
         // Giới hạn số lượt BCrypt chạy cùng lúc để đăng nhập không chiếm hết CPU của các request khác; 0 là không giới hạn.
-        var passwords = LimitedPasswordVerifier.wrap(encoder::matches, loginMaxConcurrent, loginWaitMs);
+        var limited = LimitedPasswordVerifier.wrap(encoder::matches, loginMaxConcurrent, loginWaitMs);
+        // Nhớ lần kiểm tra đúng để đăng nhập lại không phải băm lại; trúng cache thì không chiếm lượt BCrypt.
+        var passwords = CachingPasswordVerifier.wrap(limited, verifyCacheTtlMs, 100_000);
         return new AuthService(aRepo, rRepo, tokens.getIfAvailable(BackendConfig::missingTokenGateway), passwords, encoder.encode(UUID.randomUUID().toString()), clock);
     }
 
