@@ -261,3 +261,29 @@ Kernel `load/kaggle_ablation/bench2.py`, commit `5df3c70` (nhánh `feature/ducky
 | **V+B** | **174.4** | **871.9** | **1.2 s / 1.6 s** | **0 %** |
 
 V+B so với gốc: Δ +150.3 [+148.8 đến +157.7] lượt/giây, p95 −11.9 s. Bất biến 7/7 và 0 `PROCESSING` ở cả 24 lần chạy.
+
+## Kaggle 4 vCPU: vòng 3, JVM, luồng, log, pool, `full_scenario.js` 1000 VU, 2026-12-15
+
+Kernel `load/kaggle_ablation/bench3.py`, nhánh `feature/duckysayhello`, Java 21.0.12. Gốc = V+B trên Q+C+S (vòng 2). 10 cấu hình × 3 lượt lặp, xen kẽ. Dữ liệu gốc ở `load/results/kaggle/ablation3/`.
+
+- J: `-XX:+UseParallelGC -Xms2g -Xmx2g` (thay G1 mặc định)
+- T: `SPRING_THREADS_VIRTUAL_ENABLED=true`
+- G: `LOGGING_LEVEL_VN_EDU_VNU_REGISTRATION_API=WARN` (bỏ dòng log INFO mỗi request)
+- P: `DB_POOL_SIZE=10`
+
+| Thay đổi | Bật riêng, Δ đăng ký thành công/giây | Giữ trong bản ghép đủ bốn | Kết luận |
+|---|---|---|---|
+| J | **+14.26** [+9.41 đến +18.06] | −5.92 [−14.78 đến −3.19]* | Tăng 8 %; p95 −0.12 s |
+| T | **−167.93** [−170.92 đến −161.25] | −182.67 [−189.73 đến −175.44] | Hệ thống gần như đứng: p95 60 s, CPU chỉ 20 % |
+| G | −1.26 [−9.72 đến +7.71] | −6.00 [−6.05 đến −0.12]* | Trong nhiễu |
+| P | −2.39 [−7.55 đến +2.92] | −0.64 [−4.84 đến +7.89]* | Trong nhiễu |
+
+\* Bản ghép đủ bốn có T nên gần như đứng (4.8 lượt/giây); cột này không dùng được cho J, G, P. Thay vào đó, J+G+P (không T) so với gốc: Δ +13.96 [+10.63 đến +17.93], gần bằng J bật riêng.
+
+| Cấu hình | Đăng ký thành công/giây | req/s | p95 / p99 |
+|---|---|---|---|
+| Gốc (V+B+Q+C+S) | 173.5 | 867.5 | 1.21 s / 1.68 s |
+| **+J** | **188.1** | **940.4** | **1.08 s / 1.46 s** |
+| J+G+P | 187.5 | 937.6 | 1.01 s / 1.48 s |
+
+T gây đứng vì `TtlCache.get` gọi truy vấn DB bên trong `synchronized (slot)`. Trên Java 21, virtual thread chờ trong `synchronized` bị ghim (pin) vào một trong 4 luồng mang; vài chục request `GET /sections` cùng chờ một slot là ghim hết 4 luồng mang, các virtual thread đang giữ kết nối DB không được chạy tiếp, nên mọi request chờ tới hết hạn. Bất biến 7/7 và 0 `PROCESSING` ở cả 30 lần chạy.

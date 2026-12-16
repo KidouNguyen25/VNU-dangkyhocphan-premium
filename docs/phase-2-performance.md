@@ -8,13 +8,15 @@ Kaggle 4 vCPU, k6 + API + PostgreSQL chạy chung máy, `full_scenario.js` (các
 
 | Chỉ số | Pha 1 (`docs/load-test-report.md`) | Pha 2, cấu hình mặc định | Pha 2, cấu hình khuyến nghị (mục 4) |
 |---|---|---|---|
-| req/s trung bình | 114.6 | 123.1 | **871.9** (7.6×) |
-| Lượt đăng ký thành công/giây | chưa đo | 24.1 | **174.4** (7.2×) |
-| p95 / p99 toàn hệ thống | 13.4 s / 16.3 s | 13.1 s / 14.8 s | **1.2 s / 1.6 s** |
-| Đăng nhập p95 | 16.2 s | 14.8 s | 1.4 s |
+| req/s trung bình | 114.6 | 123.1 | **940.4** (8.2×) |
+| Lượt đăng ký thành công/giây | chưa đo | 24.1 | **188.1** (7.8×) |
+| p95 / p99 toàn hệ thống | 13.4 s / 16.3 s | 13.1 s / 14.8 s | **1.08 s / 1.46 s** |
+| Đăng nhập p95 | 16.2 s | 14.8 s | 1.2 s |
 | Tỷ lệ lỗi | 0.03 % | 0 % | 0 % |
 | Ngưỡng QC của script (p95 < 3 s, p99 < 5 s, lỗi < 10 %) | Không đạt | Không đạt | **Đạt** |
-| Bất biến dữ liệu a..g | PASS | PASS | PASS (24/24 lần chạy) |
+| Bất biến dữ liệu a..g | PASS | PASS | PASS (mọi lần chạy) |
+
+Cột "mặc định" lấy từ gốc của vòng 2, cột "khuyến nghị" lấy từ cấu hình +J của vòng 3. Mỗi số là trung vị của 3 lượt lặp.
 
 Cấu hình mặc định đã gồm cache 1 s, trả 503 khi hết kết nối DB và giới hạn Tomcat. Pha 2 đo trên dữ liệu mà mỗi tài khoản có salt riêng, giống dữ liệu thật. Seed của pha 1 dùng chung một hash cho mọi tài khoản.
 
@@ -96,6 +98,21 @@ Kết luận: tối ưu luồng đăng ký (mục 3.1–3.4) chỉ thay đổi k
   - **W** (4 lượt, hàng đợi 30 s, 1200 luồng): Δ −2.0 [−2.2 đến −1.2]. p95 lên 30 s, 10 % lượt đăng nhập hết hạn chờ. Trong bản ghép: −42.9.
 - **Kết luận:** giữ mặc định `LOGIN_MAX_CONCURRENT=0` (tắt). Giới hạn đồng thời không làm CPU băm nhanh hơn, chỉ đổi chỗ xếp hàng. Muốn dùng thì client phải tôn trọng `Retry-After` thay vì gửi lại sau 1 s.
 
+### 3.8. Tinh chỉnh JVM, luồng, log và pool (vòng 3)
+
+Gốc là cấu hình khuyến nghị của vòng 2 (V+B trên Q+C+S), 173.5 lượt đăng ký thành công/giây.
+
+- **J. ParallelGC, heap cố định** (`-XX:+UseParallelGC -Xms2g -Xmx2g`):
+  - Trên 4 CPU, ParallelGC tốn ít CPU hơn G1 vì không chạy luồng đánh dấu song song với ứng dụng. Heap cố định nên JVM không phải co giãn heap.
+  - Số đo: Δ **+14.3** [+9.4 đến +18.1] lượt/giây (+8 %), p95 −0.12 s, p99 −0.18 s.
+  - Cái giá: mỗi lần dọn rác thì dừng toàn bộ ứng dụng (stop-the-world). Với heap 2 GB và dữ liệu sống ít thì mỗi lần dừng ngắn, nhưng heap càng lớn thì càng dừng lâu.
+- **T. Virtual threads** (`spring.threads.virtual.enabled=true`):
+  - Số đo: hệ thống gần như đứng: Δ −167.9 lượt/giây, p95 60 s, CPU chỉ 20 %.
+  - Nguyên nhân: `TtlCache.get` truy vấn DB bên trong `synchronized`. Trên Java 21, virtual thread chờ trong `synchronized` bị ghim vào luồng mang, và chỉ có 4 luồng mang. Khi các request `GET /sections` cùng chờ một slot thì ghim hết 4 luồng, nên những virtual thread đang giữ kết nối DB không được chạy tiếp.
+  - Muốn dùng virtual threads thì phải đổi `synchronized` sang `ReentrantLock` (cả trong `MemoryRateLimiter`), hoặc lên Java 24+, nơi `synchronized` không còn ghim. BCrypt là việc nặng CPU và không nhường luồng, nên cũng có thể chiếm hết luồng mang.
+- **G. Bỏ dòng log INFO mỗi request:** Δ −1.3 [−9.7 đến +7.7], nằm trong nhiễu. Ghi khoảng 900 dòng mỗi giây không phải điểm nghẽn, nên giữ log.
+- **P. Pool DB 10 thay vì 20:** Δ −2.4 [−7.6 đến +2.9], nằm trong nhiễu. Giữ 20.
+
 ## 4. Cấu hình khuyến nghị
 
 | Biến | Giá trị | Mặc định trong code | Ghi chú |
@@ -106,12 +123,14 @@ Kết luận: tối ưu luồng đăng ký (mục 3.1–3.4) chỉ thay đổi k
 | `DB_CONNECTION_TIMEOUT_MS` | 2000 | 5000 | |
 | `CACHE_TTL_MS` | 3000 | 1000 | |
 | `LOGIN_MAX_CONCURRENT` | 0 | 0 | Không bật (mục 3.7) |
+| Cờ JVM | `-XX:+UseParallelGC -Xms2g -Xmx2g` | G1, `-Xmx2g` | Mục 3.8 |
+| `SPRING_THREADS_VIRTUAL_ENABLED` | false | false | Chưa dùng được với Java 21 (mục 3.8) |
 
-Với cấu hình này, 1000 VU trên Kaggle 4 vCPU đạt 174 lượt đăng ký thành công/giây, p95 1.2 s, p99 1.6 s, không lỗi, bất biến PASS.
+Với cấu hình này, 1000 VU trên Kaggle 4 vCPU đạt 188 lượt đăng ký thành công/giây, 940 req/s, p95 1.08 s, p99 1.46 s, không lỗi, bất biến PASS (vòng 3). Không có J: 174 lượt/giây, p95 1.2 s (vòng 2).
 
 ## 5. Cách đo lại
 
-- Kernel Kaggle chạy bằng script: `load/kaggle_ablation/bench.py` (vòng 1: L, Q, C, S) và `bench2.py` (vòng 2: V, B, W, trên gốc Q+C+S).
+- Kernel Kaggle chạy bằng script: `load/kaggle_ablation/bench.py` (vòng 1: L, Q, C, S), `bench2.py` (vòng 2: V, B, W, trên gốc Q+C+S) và `bench3.py` (vòng 3: J, T, G, P, trên gốc V+B+Q+C+S).
 - Đẩy lên Kaggle bằng `kaggle kernels push -p <thư mục có bench*.py và kernel-metadata.json>`; cần bật Internet cho kernel.
 - k6 dùng `bench_full.js`, bọc `full_scenario.js` và thêm submetric `http_reqs{status:201}`, `http_reqs{status:503}`, `checks{check:login status is 200}`. Số 201 của k6 được đối chiếu với `idempotency_record.response_status = 201` trong DB.
-- Kết quả: `load/results/kaggle/ablation/`, `load/results/kaggle/ablation2/`.
+- Kết quả: `load/results/kaggle/ablation/`, `ablation2/`, `ablation3/`.
