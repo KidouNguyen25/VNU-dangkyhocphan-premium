@@ -1,6 +1,7 @@
 package vn.edu.vnu.registration.domain;
 
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
@@ -12,6 +13,8 @@ import java.util.function.Supplier;
  *   <li>Giới hạn số khóa: vượt {@code maxEntries} thì xóa toàn bộ, tránh tham số tìm kiếm tự do làm phình bộ nhớ.</li>
  *   <li>Lỗi từ {@code loader} không được cache.</li>
  *   <li>{@code ttlMillis <= 0} tắt cache: mọi lần gọi đều chạy {@code loader}.</li>
+ *   <li>Khóa bằng {@link ReentrantLock}, không dùng {@code synchronized}: {@code loader} truy vấn DB, và trên Java 21
+ *       virtual thread chờ trong {@code synchronized} bị ghim vào luồng mang, làm cả hệ thống đứng khi bật virtual threads.</li>
  * </ul>
  *
  * Dữ liệu trong cache chỉ để hiển thị; không dùng để quyết định đăng ký.
@@ -23,6 +26,7 @@ public final class TtlCache<K, V> {
     private final ConcurrentHashMap<K, Slot<V>> slots = new ConcurrentHashMap<>();
 
     private static final class Slot<V> {
+        private final ReentrantLock lock = new ReentrantLock();
         private V value;
         private long expiresAt;
         private boolean loaded;
@@ -51,7 +55,8 @@ public final class TtlCache<K, V> {
         if (!enabled()) return loader.get();
         if (slots.size() >= maxEntries && !slots.containsKey(key)) slots.clear();
         Slot<V> slot = slots.computeIfAbsent(key, k -> new Slot<>());
-        synchronized (slot) {
+        slot.lock.lock();
+        try {
             long now = nanoTicker.getAsLong();
             if (slot.loaded && now - slot.expiresAt < 0) return slot.value;
             V value = loader.get();
@@ -59,6 +64,8 @@ public final class TtlCache<K, V> {
             slot.expiresAt = now + ttlNanos;
             slot.loaded = true;
             return value;
+        } finally {
+            slot.lock.unlock();
         }
     }
 

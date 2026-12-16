@@ -7,6 +7,7 @@ import vn.edu.vnu.registration.domain.exception.BusinessException;
 import java.time.Clock;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.locks.ReentrantLock;
 
 @Component
 public class MemoryRateLimiter {
@@ -15,6 +16,8 @@ public class MemoryRateLimiter {
     private final Clock clock;
     private final int ipLimit, accountLimit, loginLimit;
     private long nextCleanup;
+    // ReentrantLock thay cho synchronized để virtual thread chờ khóa không bị ghim vào luồng mang (Java 21).
+    private final ReentrantLock lock = new ReentrantLock();
 
     public MemoryRateLimiter(
             Clock clock,
@@ -43,17 +46,22 @@ public class MemoryRateLimiter {
 
 
     // MVP chạy một API instance. Nếu chạy nhiều instance, cần giới hạn dùng chung ở pha sau.
-    private synchronized void take(String key, int limit) {
-        long now = clock.millis();
-        if (now >= nextCleanup) { windows.entrySet().removeIf(e -> e.getValue().expires() <= now); nextCleanup = now + 60_000; }
-        var current = windows.get(key);
-        if (current == null || current.expires() <= now) {
-            if (current == null && windows.size() >= 20_000) throw limited(60);
-            windows.put(key, new Window(now + 60_000, 1));
-            return;
+    private void take(String key, int limit) {
+        lock.lock();
+        try {
+            long now = clock.millis();
+            if (now >= nextCleanup) { windows.entrySet().removeIf(e -> e.getValue().expires() <= now); nextCleanup = now + 60_000; }
+            var current = windows.get(key);
+            if (current == null || current.expires() <= now) {
+                if (current == null && windows.size() >= 20_000) throw limited(60);
+                windows.put(key, new Window(now + 60_000, 1));
+                return;
+            }
+            if (current.count() >= limit) throw limited((int) Math.max(1, (current.expires() - now + 999) / 1000));
+            windows.put(key, new Window(current.expires(), current.count() + 1));
+        } finally {
+            lock.unlock();
         }
-        if (current.count() >= limit) throw limited((int) Math.max(1, (current.expires() - now + 999) / 1000));
-        windows.put(key, new Window(current.expires(), current.count() + 1));
     }
 
     private BusinessException limited(int seconds) {
