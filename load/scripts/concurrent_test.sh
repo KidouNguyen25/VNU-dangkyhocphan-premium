@@ -60,7 +60,7 @@ login() {
     resp=$(curl -s -X POST "${BASE_URL}/auth/login" \
         -H "Content-Type: application/json" \
         -d "{\"code\":\"${code}\",\"password\":\"${password}\"}")
-    echo "$resp" | grep -o '"token":"[^"]*"' | head -1 | cut -d'"' -f4
+    echo "$resp" | grep -o '"accessToken":"[^"]*"' | head -1 | cut -d'"' -f4
 }
 
 HAS_PARALLEL=0
@@ -88,7 +88,8 @@ login_batch() {
     tok=$(login "$code" "$STUDENT_PASSWORD")
     echo "$tok" > "${TOKEN_DIR}/${idx}.tok"
 }
-export -f login_batch login BASE_URL STUDENT_PASSWORD TOKEN_DIR
+export -f login_batch login
+export BASE_URL STUDENT_PASSWORD TOKEN_DIR
 
 if [[ $HAS_PARALLEL -eq 1 ]]; then
     seq 1 50 | parallel -j10 login_batch
@@ -123,7 +124,8 @@ send_enrollment_a() {
         -d "{\"sectionIds\":[11]}")
     echo "$http_code" > "${RESP_DIR_A}/${idx}.status"
 }
-export -f send_enrollment_a BASE_URL TOKEN_DIR RESP_DIR_A
+export -f send_enrollment_a
+export BASE_URL TOKEN_DIR RESP_DIR_A
 
 if [[ $HAS_PARALLEL -eq 1 ]]; then
     seq 1 50 | parallel -j50 send_enrollment_a
@@ -186,7 +188,8 @@ else
             -d '{"sectionIds":[3]}')
         echo "$http_code" > "${RESP_DIR_B}/${idx}.status"
     }
-    export -f send_idempotent_b BASE_URL FIXED_TOKEN FIXED_KEY RESP_DIR_B
+    export -f send_idempotent_b
+    export BASE_URL FIXED_TOKEN FIXED_KEY RESP_DIR_B
 
     if [[ $HAS_PARALLEL -eq 1 ]]; then
         seq 1 20 | parallel -j20 send_idempotent_b
@@ -217,7 +220,7 @@ else
     fi
 
     if [[ "$FIRST_STATUS" == "201" ]]; then
-        ENROLLMENT_ID=$(echo "$FIRST_BODY" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
+        ENROLLMENT_ID=$(echo "$FIRST_BODY" | grep -o '"enrollmentId":[0-9]*' | head -1 | cut -d: -f2)
         info "Enrollment ID được tạo: $ENROLLMENT_ID"
         pass "Kịch bản idempotency: 20 lần gửi cùng key → chỉ 1 enrollment được tạo"
     fi
@@ -293,9 +296,9 @@ else
     if [[ "$ENROLL_STATUS" != "201" ]]; then
         fail "Không thể đăng ký lớp (HTTP $ENROLL_STATUS) — bỏ qua kịch bản (d)"
     else
-        ENROLL_ID=$(cat "$ENROLL_BODY" | grep -o '"id":[0-9]*' | head -1 | cut -d: -f2)
+        ENROLL_ID=$(cat "$ENROLL_BODY" | grep -o '"enrollmentId":[0-9]*' | head -1 | cut -d: -f2)
         if [[ -z "$ENROLL_ID" ]]; then
-            ENROLL_ID=$(cat "$ENROLL_BODY" | grep -o '"id":[0-9]*' | sed -n '1p' | cut -d: -f2)
+            ENROLL_ID=$(cat "$ENROLL_BODY" | grep -o '"enrollmentId":[0-9]*' | sed -n '1p' | cut -d: -f2)
         fi
         info "Enrollment ID: $ENROLL_ID"
 
@@ -336,7 +339,6 @@ else
 fi
 
 remind_invariants
-Ư
 echo ""
 echo -e "${CYAN}${BOLD}━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━${NC}"
 echo -e "${CYAN}${BOLD}  KẾT QUẢ TỔNG HỢP${NC}"

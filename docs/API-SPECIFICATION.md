@@ -81,7 +81,7 @@ Trả đợt `OPEN` hiện tại và giờ máy chủ. Không có tham số truy
 }
 ```
 
-`registration` là `null` khi không có đợt nào đang `OPEN`. Phản hồi có `ETag`; gửi `If-None-Match` khớp thì nhận 304. Header `X-Server-Time` luôn có giờ hiện tại.
+`registration` là `null` khi không có đợt nào đang `OPEN`. Phản hồi có `ETag`; gửi `If-None-Match` khớp thì nhận 304. Header `X-Server-Time` luôn có giờ hiện tại. Đợt đăng ký được cache trong bộ nhớ tối đa `CACHE_TTL_MS` (mặc định 1 giây); admin sửa đợt thì cache bị xóa ngay.
 
 ### 3.4 `GET /sections`
 
@@ -111,7 +111,7 @@ Phản hồi 200:
 }
 ```
 
-`nextCursor` là `null` ở trang cuối. `availableSeats` chỉ để hiển thị; hệ thống không dùng nó để quyết định đăng ký. Hỗ trợ `ETag` và 304.
+`nextCursor` là `null` ở trang cuối. `availableSeats` chỉ để hiển thị; hệ thống không dùng nó để quyết định đăng ký. Hỗ trợ `ETag` và 304. Kết quả được cache trong bộ nhớ theo bộ tham số, tối đa `CACHE_TTL_MS` (mặc định 1 giây), nên `enrolledCount` có thể chậm tối đa chừng đó; admin sửa lớp thì cache bị xóa ngay.
 
 ### 3.5 `GET /enrollments`
 
@@ -153,7 +153,7 @@ Phản hồi 201:
 { "items": [ { "enrollmentId": 101, "sectionId": 1, "createdAt": "2026-10-28T01:05:00Z" } ] }
 ```
 
-Header phản hồi `X-Idempotent-Replay: true` nếu đây là bản phát lại.
+Phản hồi đã được xử lý theo key (201 và lỗi nghiệp vụ 403, 409, 422) có header `X-Idempotent-Replay`: `true` nếu là bản phát lại, `false` nếu là lần xử lý đầu. Lỗi không gắn với key như 400, 401 và 409 `IDEMPOTENCY_KEY_REUSED` không có header này.
 
 Lỗi riêng:
 
@@ -223,7 +223,7 @@ Mọi endpoint có thể trả các lỗi chung sau:
 | 403 | `FORBIDDEN` | Không đủ quyền |
 | 429 | `RATE_LIMITED` | Quá giới hạn; header `Retry-After` tính bằng giây |
 | 500 | `INTERNAL_ERROR` | Lỗi nội bộ, giao dịch đã rollback |
-| 503 | `AUTH_NOT_CONFIGURED` hoặc `SERVICE_UNAVAILABLE` | Chưa cấu hình `JWT_SECRET` hoặc dịch vụ tạm ngưng; có thể gửi lại |
+| 503 | `AUTH_NOT_CONFIGURED` hoặc `SERVICE_UNAVAILABLE` | Chưa cấu hình `JWT_SECRET`, hoặc DB bận/hết kết nối (chờ quá `DB_CONNECTION_TIMEOUT_MS`, mặc định 5 giây); `SERVICE_UNAVAILABLE` có header `Retry-After` tính bằng giây, có thể gửi lại cùng `Idempotency-Key` |
 
 Giới hạn tốc độ mặc định: 600 yêu cầu mỗi phút theo IP, 120 theo tài khoản, 10 lần đăng nhập mỗi phút. Chỉnh bằng biến môi trường.
 
