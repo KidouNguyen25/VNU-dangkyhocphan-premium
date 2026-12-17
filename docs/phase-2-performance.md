@@ -8,15 +8,15 @@ Kaggle 4 vCPU, k6 + API + PostgreSQL chạy chung máy, `full_scenario.js` (các
 
 | Chỉ số | Pha 1 (`docs/load-test-report.md`) | Pha 2, cấu hình mặc định | Pha 2, cấu hình khuyến nghị (mục 4) |
 |---|---|---|---|
-| req/s trung bình | 114.6 | 123.1 | **940.4** (8.2×) |
-| Lượt đăng ký thành công/giây | chưa đo | 24.1 | **188.1** (7.8×) |
-| p95 / p99 toàn hệ thống | 13.4 s / 16.3 s | 13.1 s / 14.8 s | **1.08 s / 1.46 s** |
-| Đăng nhập p95 | 16.2 s | 14.8 s | 1.2 s |
+| req/s trung bình | 114.6 | 123.1 | **1130.1** (9.9×) |
+| Lượt đăng ký thành công/giây | chưa đo | 24.1 | **225.7** (9.4×) |
+| p95 / p99 toàn hệ thống | 13.4 s / 16.3 s | 13.1 s / 14.8 s | **0.70 s / 0.98 s** |
+| Đăng nhập p95 | 16.2 s | 14.8 s | 0.86 s |
 | Tỷ lệ lỗi | 0.03 % | 0 % | 0 % |
 | Ngưỡng QC của script (p95 < 3 s, p99 < 5 s, lỗi < 10 %) | Không đạt | Không đạt | **Đạt** |
 | Bất biến dữ liệu a..g | PASS | PASS | PASS (mọi lần chạy) |
 
-Cột "mặc định" lấy từ gốc của vòng 2, cột "khuyến nghị" lấy từ cấu hình +J của vòng 3. Mỗi số là trung vị của 3 lượt lặp.
+Cột "mặc định" lấy từ gốc của vòng 2, cột "khuyến nghị" lấy từ cấu hình +W của vòng 4. Mỗi số là trung vị các lượt lặp. Số tuyệt đối dao động giữa các phiên Kaggle (khoảng ±15 %), nên mỗi thay đổi chỉ được đánh giá trong cùng một vòng.
 
 Cấu hình mặc định đã gồm cache 1 s, trả 503 khi hết kết nối DB và giới hạn Tomcat. Pha 2 đo trên dữ liệu mà mỗi tài khoản có salt riêng, giống dữ liệu thật. Seed của pha 1 dùng chung một hash cho mọi tài khoản.
 
@@ -113,6 +113,15 @@ Gốc là cấu hình khuyến nghị của vòng 2 (V+B trên Q+C+S), 173.5 lư
 - **G. Bỏ dòng log INFO mỗi request:** Δ −1.3 [−9.7 đến +7.7], nằm trong nhiễu. Ghi khoảng 900 dòng mỗi giây không phải điểm nghẽn, nên giữ log.
 - **P. Pool DB 10 thay vì 20:** Δ −2.4 [−7.6 đến +2.9], nằm trong nhiễu. Giữ 20.
 
+### 3.9. Virtual threads sau khi đổi khóa, hàng đợi BCrypt với V (vòng 4)
+
+- **Đổi `synchronized` sang `ReentrantLock`** trong `TtlCache` (khóa từng slot, giữ single-flight) và `MemoryRateLimiter`. Với luồng thường, hai loại khóa chạy như nhau. Với virtual threads, virtual thread chờ `ReentrantLock` được tháo khỏi luồng mang nên không còn gây đứng.
+- **T. Virtual threads:** hết đứng nhưng vẫn chậm hơn luồng thường: Δ −25.1 [−28.9 đến −17.8] lượt/giây, khoảng 1100 lỗi 503, p99 +0.86 s.
+  - Nguyên nhân: không còn giới hạn 100 luồng, nên cả 1000 VU vào cùng lúc và tranh 20 kết nối DB. Request chờ quá 2 s thì nhận 503.
+  - Với tải nặng CPU trên 4 nhân, 100 luồng thường đóng vai một hàng đợi có giới hạn và cho kết quả tốt hơn. Giữ virtual threads tắt.
+- **W. Hàng đợi BCrypt (4 lượt, chờ tối đa 30 s), khi đã có V:** Δ **+6.5** [+4.8 đến +9.3] lượt/giây, p95 −0.11 s, p99 −0.16 s. Kết quả tăng ở cả 4 lượt lặp.
+  - Khác vòng 2 (W có hại) ở chỗ: khi đã có V, BCrypt chỉ chạy cho lần đăng nhập đầu của mỗi tài khoản. Lúc đó hàng đợi san đều cơn đăng nhập dồn lúc bắt đầu, thay vì để 100 luồng cùng băm và tranh CPU với request đăng ký.
+
 ## 4. Cấu hình khuyến nghị
 
 | Biến | Giá trị | Mặc định trong code | Ghi chú |
@@ -122,15 +131,15 @@ Gốc là cấu hình khuyến nghị của vòng 2 (V+B trên Q+C+S), 173.5 lư
 | `TOMCAT_THREADS_MAX` | 100 | 200 | |
 | `DB_CONNECTION_TIMEOUT_MS` | 2000 | 5000 | |
 | `CACHE_TTL_MS` | 3000 | 1000 | |
-| `LOGIN_MAX_CONCURRENT` | 0 | 0 | Không bật (mục 3.7) |
+| `LOGIN_MAX_CONCURRENT` / `LOGIN_WAIT_MS` | 4 / 30000 | 0 / 500 | Chỉ bật cùng V (mục 3.9); không có V thì có hại (mục 3.7) |
 | Cờ JVM | `-XX:+UseParallelGC -Xms2g -Xmx2g` | G1, `-Xmx2g` | Mục 3.8 |
-| `SPRING_THREADS_VIRTUAL_ENABLED` | false | false | Chưa dùng được với Java 21 (mục 3.8) |
+| `SPRING_THREADS_VIRTUAL_ENABLED` | false | false | Chậm hơn luồng thường ở tải này (mục 3.8, 3.9) |
 
-Với cấu hình này, 1000 VU trên Kaggle 4 vCPU đạt 188 lượt đăng ký thành công/giây, 940 req/s, p95 1.08 s, p99 1.46 s, không lỗi, bất biến PASS (vòng 3). Không có J: 174 lượt/giây, p95 1.2 s (vòng 2).
+Với cấu hình này, 1000 VU trên Kaggle 4 vCPU đạt 225.7 lượt đăng ký thành công/giây, 1130 req/s, p95 0.70 s, p99 0.98 s, không lỗi, bất biến PASS (vòng 4). Số tuyệt đối dao động giữa các phiên Kaggle: cùng cấu hình chưa có W đạt 188/giây ở vòng 3 và 218/giây ở vòng 4.
 
 ## 5. Cách đo lại
 
-- Kernel Kaggle chạy bằng script: `load/kaggle_ablation/bench.py` (vòng 1: L, Q, C, S), `bench2.py` (vòng 2: V, B, W, trên gốc Q+C+S) và `bench3.py` (vòng 3: J, T, G, P, trên gốc V+B+Q+C+S).
+- Kernel Kaggle chạy bằng script: `load/kaggle_ablation/bench.py` (vòng 1: L, Q, C, S), `bench2.py` (vòng 2: V, B, W, trên gốc Q+C+S), `bench3.py` (vòng 3: J, T, G, P, trên gốc V+B+Q+C+S) và `bench4.py` (vòng 4: T, W, trên gốc V+B+Q+C+S+J).
 - Đẩy lên Kaggle bằng `kaggle kernels push -p <thư mục có bench*.py và kernel-metadata.json>`; cần bật Internet cho kernel.
 - k6 dùng `bench_full.js`, bọc `full_scenario.js` và thêm submetric `http_reqs{status:201}`, `http_reqs{status:503}`, `checks{check:login status is 200}`. Số 201 của k6 được đối chiếu với `idempotency_record.response_status = 201` trong DB.
-- Kết quả: `load/results/kaggle/ablation/`, `ablation2/`, `ablation3/`.
+- Kết quả: `load/results/kaggle/ablation/`, `ablation2/`, `ablation3/`, `ablation4/`.
