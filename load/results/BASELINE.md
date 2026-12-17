@@ -287,3 +287,25 @@ Kernel `load/kaggle_ablation/bench3.py`, nhánh `feature/duckysayhello`, Java 21
 | J+G+P | 187.5 | 937.6 | 1.01 s / 1.48 s |
 
 T gây đứng vì `TtlCache.get` gọi truy vấn DB bên trong `synchronized (slot)`. Trên Java 21, virtual thread chờ trong `synchronized` bị ghim (pin) vào một trong 4 luồng mang; vài chục request `GET /sections` cùng chờ một slot là ghim hết 4 luồng mang, các virtual thread đang giữ kết nối DB không được chạy tiếp, nên mọi request chờ tới hết hạn. Bất biến 7/7 và 0 `PROCESSING` ở cả 30 lần chạy.
+
+## Kaggle 4 vCPU: vòng 4, virtual threads sau khi đổi sang ReentrantLock, `full_scenario.js` 1000 VU, 2026-12-17
+
+Kernel `load/kaggle_ablation/bench4.py`, commit `497e59a` (`TtlCache`, `MemoryRateLimiter` dùng `ReentrantLock`), Java 21.0.12. Gốc = V+B+Q+C+S + ParallelGC (cấu hình tốt nhất vòng 3). 4 cấu hình × 4 lượt lặp, xen kẽ. Dữ liệu gốc ở `load/results/kaggle/ablation4/`.
+
+- T: `SPRING_THREADS_VIRTUAL_ENABLED=true`
+- W: `LOGIN_MAX_CONCURRENT=4`, `LOGIN_WAIT_MS=30000` (luồng thường vẫn `TOMCAT_THREADS_MAX=100`)
+
+| Thay đổi | Bật riêng, Δ đăng ký thành công/giây | Giữ trong bản ghép (T+W so với bản chỉ có thay đổi kia) | Kết luận |
+|---|---|---|---|
+| T | −25.11 [−28.88 đến −17.75] | −26.14 [−30.07 đến −23.08] | Không còn đứng nhưng chậm hơn: khoảng 1100 lỗi 503 hết kết nối DB, p99 +0.86 s |
+| W | **+6.54** [+4.75 đến +9.27] | +6.81 [−6.46 đến +11.37] | Tăng nhẹ nhưng đều ở cả 4 lượt; p95 −0.11 s, p99 −0.16 s |
+
+| Cấu hình | Đăng ký thành công/giây | req/s | p95 / p99 | Lỗi |
+|---|---|---|---|---|
+| Gốc | 217.9 | 1090.1 | 0.79 s / 1.16 s | 0 % |
+| **+W** | **225.7** | **1130.1** | **0.70 s / 0.98 s** | **0 %** |
+| +T | 195.0 | 1096.7 | 1.11 s / 2.01 s | 0.65 % |
+
+Gốc vòng 4 có cùng cấu hình với +J của vòng 3 (188.1/giây) nhưng đạt 217.9/giây. Hai vòng chạy ở hai phiên Kaggle khác nhau, nên không tách được phần chênh do đổi sang `ReentrantLock` và phần do máy; chỉ so sánh trong cùng một vòng. Bất biến 7/7 và 0 `PROCESSING` ở cả 16 lần chạy.
+
+Virtual threads chậm hơn vì không còn giới hạn 100 luồng: mọi request của 1000 VU vào cùng lúc và tranh 20 kết nối DB, request chờ quá `DB_CONNECTION_TIMEOUT_MS=2000` nhận 503. Với luồng thường, 100 luồng đóng vai hàng đợi có giới hạn.
