@@ -30,6 +30,9 @@ springdoc:
     path: /swagger-ui.html
 app:
   auth:
+    login-period-cache:
+      enabled: ${LOGIN_PERIOD_CACHE:false}
+      ttl: ${LOGIN_PERIOD_CACHE_TTL:1s}
     bcrypt:
       enabled: ${AUTH_BCRYPT_ENABLED:true}
       max-concurrent: ${AUTH_BCRYPT_MAX_CONCURRENT:8}

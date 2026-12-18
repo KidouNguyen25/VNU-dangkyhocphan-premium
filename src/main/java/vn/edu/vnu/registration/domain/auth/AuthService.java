@@ -46,7 +46,7 @@ public class AuthService {
         boolean valid = passwords.matches(password, account.map(Account::passwordHash).orElse(dummyHash));
         if (account.isEmpty() || !valid) throw error(401, "INVALID_CREDENTIALS", "Mã đăng nhập hoặc mật khẩu không đúng.");
         var a = account.get();
-        var period = registrationPeriodRepository.currentPeriod();
+        var period = registrationPeriodRepository.loginPeriod();
         var now = clock.instant();
         if (a.role() == Role.STUDENT && (period.isEmpty() || !within(now, period.get().loginOpensAt(), period.get().closesAt()))) {
             throw error(403, "LOGIN_NOT_OPEN", "Chưa trong thời gian đăng nhập của sinh viên.");
