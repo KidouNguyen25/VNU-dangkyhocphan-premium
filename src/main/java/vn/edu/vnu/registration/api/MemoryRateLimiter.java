@@ -2,26 +2,44 @@ package vn.edu.vnu.registration.api;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import vn.edu.vnu.registration.domain.exception.BusinessException;
 
 import java.time.Clock;
-import java.util.HashMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.Iterator;
+import org.springframework.scheduling.annotation.EnableScheduling;
+import org.springframework.scheduling.annotation.Scheduled;
 import java.util.Map;
 
 @Component
-public class MemoryRateLimiter {
+@EnableScheduling
+@ConditionalOnProperty(name="app.rate-limit.backend", havingValue="memory", matchIfMissing=true)
+public class MemoryRateLimiter implements RateLimiter {
     private record Window(long expires, int count) {}
-    private final Map<String, Window> windows = new HashMap<>();
+    private final Map<String, Window> windows = new ConcurrentHashMap<>();
     private final Clock clock;
     private final int ipLimit, accountLimit, loginLimit;
-    private long nextCleanup;
+    private Iterator<Map.Entry<String, Window>> cleanup;
+    private final AtomicInteger activeKeys = new AtomicInteger();
+    private final int maxKeys;
+
+    public MemoryRateLimiter(Clock clock, int ipLimit, int accountLimit, int loginLimit) {
+        this(clock, ipLimit, accountLimit, loginLimit, 50000);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
 
     public MemoryRateLimiter(
             Clock clock,
             @Value("${app.rate-limit.ip}") int ipLimit,
             @Value("${app.rate-limit.account}") int accountLimit,
-            @Value("${app.rate-limit.login}") int loginLimit
+            @Value("${app.rate-limit.login}") int loginLimit,
+            @Value("${app.rate-limit.max-keys:50000}") int maxKeys
     ) {
+        if (maxKeys < 1) throw new IllegalArgumentException("Invalid key limit");
+        this.maxKeys = maxKeys;
         if (ipLimit < 1 || accountLimit < 1 || loginLimit < 1) throw new IllegalArgumentException("Rate limits must be positive");
         this.clock = clock;
         this.ipLimit = ipLimit;
@@ -42,18 +60,30 @@ public class MemoryRateLimiter {
     }
 
 
-    // MVP chạy một API instance. Nếu chạy nhiều instance, cần giới hạn dùng chung ở pha sau.
-    private synchronized void take(String key, int limit) {
+    // Only the scheduler advances this cursor. Conditional removal preserves renewed windows.
+    @Scheduled(fixedDelay = 1000)
+    synchronized void expireWindows() {
         long now = clock.millis();
-        if (now >= nextCleanup) { windows.entrySet().removeIf(e -> e.getValue().expires() <= now); nextCleanup = now + 60_000; }
-        var current = windows.get(key);
-        if (current == null || current.expires() <= now) {
-            if (current == null && windows.size() >= 20_000) throw limited(60);
-            windows.put(key, new Window(now + 60_000, 1));
-            return;
+        if (cleanup == null || !cleanup.hasNext()) cleanup = windows.entrySet().iterator();
+        for (int i = 0; i < 1024 && cleanup.hasNext(); i++) {
+            var entry = cleanup.next();
+            if (entry.getValue().expires() <= now && windows.remove(entry.getKey(), entry.getValue())) {
+                activeKeys.decrementAndGet();
+            }
         }
-        if (current.count() >= limit) throw limited((int) Math.max(1, (current.expires() - now + 999) / 1000));
-        windows.put(key, new Window(current.expires(), current.count() + 1));
+    }
+
+    private void take(String key, int limit) {
+        long now = clock.millis();
+        windows.compute(key, (k, current) -> {
+            if (current == null && activeKeys.incrementAndGet() > maxKeys) {
+                activeKeys.decrementAndGet();
+                throw limited(60);
+            }
+            if (current == null || current.expires() <= now) return new Window(now + 60_000, 1);
+            if (current.count() >= limit) throw limited((int) Math.max(1, (current.expires() - now + 999) / 1000));
+            return new Window(current.expires(), current.count() + 1);
+        });
     }
 
     private BusinessException limited(int seconds) {

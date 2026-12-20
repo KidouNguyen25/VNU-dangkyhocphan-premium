@@ -29,6 +29,12 @@ springdoc:
   swagger-ui:
     path: /swagger-ui.html
 app:
+  observability.mode: ${OBSERVABILITY_MODE:standard}
+  access-log.sample-percent: ${ACCESS_LOG_SAMPLE_PERCENT:1}
+  auth.admission:
+    enabled: ${LOGIN_ADMISSION_ENABLED:false}
+    max-concurrent: ${LOGIN_MAX_CONCURRENT:3}
+    acquire-timeout-ms: ${LOGIN_ACQUIRE_TIMEOUT_MS:100}
   jwt:
     secret: ${JWT_SECRET:}
   cors:
@@ -42,3 +48,12 @@ logging:
   level:
     org.springframework.web: INFO
     org.springframework.jdbc: WARN
+
+management:
+  server:
+    port: ${METRICS_PORT:9091}
+    address: ${METRICS_ADDRESS:127.0.0.1}
+  endpoints.web.exposure.include: prometheus
+  metrics.distribution.percentiles-histogram:
+    http.server.requests: true
+    registration.transaction: true

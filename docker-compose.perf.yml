@@ -1,0 +1,55 @@
+services:
+  postgres:
+    command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
+  api:
+    environment:
+      OBSERVABILITY_MODE: ${OBSERVABILITY_MODE:-standard}
+      ACCESS_LOG_SAMPLE_PERCENT: ${ACCESS_LOG_SAMPLE_PERCENT:-1}
+      LOGIN_ADMISSION_ENABLED: ${LOGIN_ADMISSION_ENABLED:-false}
+      LOGIN_MAX_CONCURRENT: ${LOGIN_MAX_CONCURRENT:-3}
+      LOGIN_ACQUIRE_TIMEOUT_MS: ${LOGIN_ACQUIRE_TIMEOUT_MS:-100}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-20}
+      SPRING_THREADS_VIRTUAL_ENABLED: ${VIRTUAL_THREADS:-false}
+      APP_ENROLLMENT_FACTS: ${ENROLLMENT_FACTS:-false}
+      APP_ENROLLMENT_BATCH: ${ENROLLMENT_BATCH:-true}
+      APP_ENROLLMENT_ATOMIC_SINGLE: ${ATOMIC_SINGLE:-false}
+      APP_CACHE_SECTIONS: ${SECTION_CACHE:-false}
+      METRICS_ADDRESS: 0.0.0.0
+  migrate:
+    image: flyway/flyway:11-alpine
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      FLYWAY_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      FLYWAY_USER: ${POSTGRES_USER}
+      FLYWAY_PASSWORD: ${POSTGRES_PASSWORD}
+      FLYWAY_BASELINE_ON_MIGRATE: "true"
+      FLYWAY_BASELINE_VERSION: "1"
+    volumes:
+      - ./docker/migrations:/flyway/sql:ro
+    command: migrate
+  maintenance:
+    image: postgres:16
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB}
+      PGUSER: ${POSTGRES_USER}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    command: ["sh", "-ec", "while true; do psql -v ON_ERROR_STOP=1 -c 'SELECT expire_completed_requests()'; sleep 60; done"]
+    restart: on-failure
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    volumes:
+      - ./docker/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+  grafana:
+    image: grafana/grafana:12.1.0
+    volumes:
+      - ./docker/monitoring/datasources.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+      - ./docker/monitoring/dashboards.yml:/etc/grafana/provisioning/dashboards/registration.yml:ro
+      - ./docker/monitoring/registration.json:/etc/grafana/dashboards/registration.json:ro
+    ports: ["127.0.0.1:3001:3000"]

@@ -1,0 +1,37 @@
+# Experimental overlay for docker-compose.yml only. Start using --scale api=N.
+services:
+  api:
+    ports: !reset []
+    build:
+      args:
+        MAVEN_ARGS: -Pscale
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      JAVA_TOOL_OPTIONS: -Xmx256m -XX:ActiveProcessorCount=2
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-6}
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
+      APP_RATE_LIMIT_BACKEND: redis
+      RATE_LIMIT_IP: ${RATE_LIMIT_IP:-600}
+      RATE_LIMIT_ACCOUNT: ${RATE_LIMIT_ACCOUNT:-120}
+      RATE_LIMIT_LOGIN: ${RATE_LIMIT_LOGIN:-10}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
+      HEALTH_ALLOWED_IPS: ${HEALTH_ALLOWED_IPS:-127.0.0.1}
+  redis:
+    image: redis:7-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD}
+    command: ["sh", "-ec", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --maxmemory 64mb --maxmemory-policy noeviction --save ''"]
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping | grep -q PONG"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+  gateway:
+    image: nginx:1.28-alpine
+    depends_on: [api]
+    ports: ["127.0.0.1:${API_PORT:-8080}:8080"]
+    volumes:
+      - ./docker/nginx.conf:/etc/nginx/nginx.conf:ro

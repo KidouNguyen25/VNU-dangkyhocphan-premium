@@ -44,17 +44,19 @@ import static vn.edu.vnu.registration.domain.exception.BusinessException.error;
 })
 public class ApiController {
     private final RegistrationService service;
-    private final MemoryRateLimiter limiter;
+    private final RateLimiter limiter;
+    private final LoginAdmissionController admission;
     private final ObjectMapper json;
     private final Clock clock;
 
-    public ApiController(RegistrationService service, MemoryRateLimiter limiter, ObjectMapper json, Clock clock) {
+    public ApiController(RegistrationService service, RateLimiter limiter, ObjectMapper json, Clock clock, LoginAdmissionController admission) {
+        this.admission = admission;
         this.service = service; this.limiter = limiter; this.json = json; this.clock = clock;
     }
 
     @PostMapping("/auth/login")
-    @Operation(summary = "Đăng nhập và nhận JWT")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = Token.class)))
+    @Operation(summary = "Đăng nhập và nhận JWT", description = "Khi quá tải đăng nhập, HTTP 503 kèm Retry-After tính bằng giây.")
     public Token login(
             @Valid
             @RequestBody
@@ -62,7 +64,7 @@ public class ApiController {
     ) {
         limiter.login(request.code());
         if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) throw error(400, "VALIDATION_ERROR", "Mật khẩu không được dài hơn 72 byte UTF-8.");
-        return service.login(request.code(), request.password());
+        return admission.execute(() -> service.login(request.code(), request.password()));
     }
 
     @GetMapping("/me")

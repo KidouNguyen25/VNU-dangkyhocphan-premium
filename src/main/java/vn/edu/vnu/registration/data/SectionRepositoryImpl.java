@@ -13,16 +13,24 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 public class SectionRepositoryImpl extends GenericRepositoryImpl implements SectionRepository {
     private static final String SECTION = "s.id, s.course_code, s.term, s.lecturer, s.capacity, s.enrolled_count, s.session, c.name AS course_name, c.credits, c.prerequisite";
 
-    public SectionRepositoryImpl(JdbcTemplate jdbc, QueryTimer timer) {
+    private final SectionCache cache;
+
+    public SectionRepositoryImpl(JdbcTemplate jdbc, QueryTimer timer, SectionCache cache) {
         super(jdbc, timer);
+        this.cache = cache;
     }
 
     @Override
     public List<Section> sections(SectionQuery q) {
+        return cache.read(q, this::loadPage);
+    }
+
+    private List<Section> loadPage(SectionQuery q) {
         List<String> conditions = new ArrayList<>();
         List<Object> args = new ArrayList<>();
         if (q.term() != null) { conditions.add("s.term = ?"); args.add(q.term()); }
@@ -45,6 +53,15 @@ public class SectionRepositoryImpl extends GenericRepositoryImpl implements Sect
         String placeholders = String.join(",", Collections.nCopies(ids.size(), "?"));
         return query("SELECT " + SECTION + " FROM section s JOIN course c ON c.code = s.course_code WHERE s.id IN (" +
                 placeholders + ") ORDER BY s.id FOR UPDATE OF s", this::section, ids.toArray());
+    }
+
+    @Override
+    public Optional<Section> tryReserve(long id) {
+        return first(query("""
+                UPDATE section s SET enrolled_count = s.enrolled_count + 1 FROM course c
+                WHERE s.id = ? AND s.enrolled_count < s.capacity AND c.code = s.course_code
+                RETURNING %s
+                """.formatted(SECTION), this::section, id));
     }
 
     @Override
