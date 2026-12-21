@@ -1,0 +1,23 @@
+{
+  "profile": "phase3",
+  "fixture_ref": "8ae5d7ea4e0adc9c9bbb4c0a87f64b7b548d9495",
+  "fixture_sha256": "753ec9cd39dc5235401829c7b5f168529ca8b23e765e8a557d2c3c42394cbbf1",
+  "variants": {
+    "phase1": {
+      "sha256": "ce553a8548c0aa534bd95cdedf6fe4284036c636b469a30c34fb9cd29b6f9d5a",
+      "commit": "626916c+B1-worktree",
+      "fixture_sha256": "753ec9cd39dc5235401829c7b5f168529ca8b23e765e8a557d2c3c42394cbbf1"
+    },
+    "control": {
+      "sha256": "7e48d45bf14758b41e458184b28fe15e89676dd5684b58f444dab0f89152d16e",
+      "commit": "626916c295998a4cc8f06d737dacf80ce3890e62",
+      "fixture_sha256": "753ec9cd39dc5235401829c7b5f168529ca8b23e765e8a557d2c3c42394cbbf1"
+    },
+    "candidate": {
+      "sha256": "6fcf12ce9aeb84241b0b6f3f500c98beae4f0df4d79408da5fb1ea6ad33e07c8",
+      "commit": "626916c295998a4cc8f06d737dacf80ce3890e62",
+      "fixture_sha256": "753ec9cd39dc5235401829c7b5f168529ca8b23e765e8a557d2c3c42394cbbf1"
+    }
+  },
+  "trial_sha256": "dc91723733f8f45b3269e5ae418e7599984f4af238582c58183c1f725ec25e8b"
+}

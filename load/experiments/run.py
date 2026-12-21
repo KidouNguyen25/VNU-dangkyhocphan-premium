@@ -54,7 +54,10 @@ def bundle(files):
 
 def snapshot(repo, commit=None):
     files = BASE_SNAPSHOT(repo)
-    if commit is None and EXPERIMENT in (3, 4):
+    if commit is None and EXPERIMENT == 3:
+        config = "src/main/resources/application.yml"
+        files[config] += b"\napp.enrollment.facts: true\n"
+    if commit is None and EXPERIMENT == 4:
         changes = HERE / f"variant{EXPERIMENT}"
         for file in changes.rglob("*.java"):
             files[file.relative_to(changes).as_posix()] = file.read_bytes()

@@ -1,0 +1,38 @@
+original|7|8|full|73.29
+original|7|8|facts|59.66
+original|7|8|aggregate|67.5
+original|5|4|full|74.3
+original|5|4|facts|60.4
+original|5|4|aggregate|68.92
+original|0|0|full|65.7
+original|0|0|facts|57.7
+original|0|0|aggregate|64.75
+original|3|2|full|66.99
+original|3|2|facts|57.76
+original|3|2|aggregate|65.84
+partial|7|8|full|68.17
+partial|7|8|facts|59.26
+partial|7|8|aggregate|67.97
+partial|5|4|full|66.36
+partial|5|4|facts|59.44
+partial|5|4|aggregate|69.53
+partial|0|0|full|101.79
+partial|0|0|facts|70.57
+partial|0|0|aggregate|66.62
+partial|3|2|full|66.74
+partial|3|2|facts|59.9
+partial|3|2|aggregate|67.71
+Limit  (cost=2.04..2.06 rows=7 width=8) (actual time=0.007..0.008 rows=7 loops=1)
+  Buffers: shared hit=1
+  ->  Sort  (cost=2.04..2.06 rows=7 width=8) (actual time=0.006..0.006 rows=7 loops=1)
+        Sort Key: id
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=1
+        ->  Seq Scan on section  (cost=0.00..1.94 rows=7 width=8) (actual time=0.002..0.004 rows=7 loops=1)
+              Filter: ((id > 0) AND ((term)::text = 'H0'::text))
+              Rows Removed by Filter: 56
+              Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=10
+Planning Time: 0.048 ms
+Execution Time: 0.012 ms

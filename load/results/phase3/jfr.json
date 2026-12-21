@@ -1,0 +1,14 @@
+{
+  "samples": 994,
+  "inclusive": {
+    "org.springframework.security.crypto.bcrypt.": 720,
+    "com.fasterxml.jackson.": 41,
+    "org.postgresql.": 18,
+    "vn.edu.vnu.registration.": 854,
+    "com.zaxxer.hikari.": 17,
+    "io.micrometer.": 27,
+    "vn.edu.vnu.registration.auth.JwtTokenGateway": 5,
+    "org.apache.catalina.": 917,
+    "ch.qos.logback.": 1
+  }
+}

@@ -2,7 +2,7 @@ def launch_api(port, cpuset, pool, heap, name):
     command = ["taskset", "-c", ",".join(map(str, cpuset)), "java", f"-Xmx{heap}",
                f"-XX:ActiveProcessorCount={len(cpuset)}", "-jar", str(JAR)]
     with (RESULTS / f"{name}.log").open("w") as log:
-        return subprocess.Popen(command, env={**app_env, "SERVER_PORT": str(port), "DB_POOL_SIZE": str(pool)},
+        return subprocess.Popen(command, env={**app_env, "SERVER_PORT": str(port), "METRICS_PORT": str(port + 1000), "DB_POOL_SIZE": str(pool)},
                                 stdout=log, stderr=subprocess.STDOUT)
 
 processes = []
