@@ -22,7 +22,7 @@ Cổng 5432 (PostgreSQL) chỉ mở cho máy-backend. Máy client không kết n
 - Tailscale đã cài trên cả 4 máy (`tailscale version` báo OK)
 - 4 máy đã join cùng một tailnet (`tailscale status` thấy đủ 4 peer)
 - Ghi lại Tailscale IP của từng máy: `tailscale ip -4`
-- Docker và Docker Compose v2 đã cài trên `máy-db`; JDK 17 trở lên đã cài trên `máy-backend`
+- Docker và Docker Compose v2 đã cài trên `máy-db`; JDK 21 đã cài trên `máy-backend`
 - k6 đã cài trên `máy-client-1` và `máy-client-2`
 - Repo đã clone được (SSH key hoặc HTTPS token đã cấu hình)
 

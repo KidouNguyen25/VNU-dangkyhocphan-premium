@@ -142,7 +142,7 @@ DELETE FROM idempotency_record WHERE expires_at <= clock_timestamp();
 
 ### Môi trường
 
-- JDK 17 trở lên; Maven Wrapper trong repo hoặc Maven 3.9 trở lên.
+- JDK 21; Maven Wrapper trong repo hoặc Maven 3.9 trở lên.
 - PostgreSQL có schema đã được rà soát.
 - Xem `.env.example`. Khai báo biến trong shell hoặc IDE; Spring Boot không tự nạp `.env`.
 - Backend mặc định bind vào loopback. Khi chạy qua Tailscale, đặt `SERVER_ADDRESS` bằng IP Tailscale của máy backend và `HEALTH_ALLOWED_IPS` bằng IP máy phát triển. Không tin `X-Forwarded-For`.

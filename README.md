@@ -2,6 +2,10 @@
 
 Bài tập lớn môn Kiến trúc phần mềm.
 
+[Hiệu năng pha 3, tải đăng nhập và đăng ký 10.000 sinh viên](docs/phase-3-performance.md)
+
+[Tối ưu pha 2, kết quả đo và hướng dẫn benchmark](docs/phase-2-performance.md)
+
 ## Giới thiệu
 
 Backend đăng ký học phần. Hệ thống phải giữ đúng sĩ số, tránh đăng ký trùng khi nhiều sinh viên gửi yêu cầu đồng thời.
@@ -27,7 +31,7 @@ Chi tiết nghiệp vụ, ràng buộc và endpoint: [docs/phase-1-scope.md](doc
 
 | Thành phần | Lựa chọn |
 | --- | --- |
-| Ngôn ngữ, framework | Java 17+, Spring Boot 3.5.7, Spring Security |
+| Ngôn ngữ, framework | Java 21, Spring Boot 3.5.7, Spring Security |
 | Truy cập dữ liệu | Spring JDBC, data mapper |
 | Cơ sở dữ liệu | PostgreSQL |
 | Build | Maven Wrapper |
@@ -84,7 +88,7 @@ Chi tiết: [docs/system-security.md](docs/system-security.md) và [docs/k5-back
 
 ## Chạy backend
 
-Yêu cầu JDK 17+ và PostgreSQL có schema đã tạo bằng migration của nhóm. Spring Boot không tự nạp file `.env`; đặt biến môi trường trong shell hoặc IDE. `DB_URL`, `DB_USER` và `DB_PASSWORD` phải trỏ tới tài khoản API có quyền tối thiểu. `JWT_SECRET` phải là chuỗi ngẫu nhiên tối thiểu 32 byte.
+Yêu cầu JDK 21 và PostgreSQL có schema đã tạo bằng migration của nhóm. Spring Boot không tự nạp file `.env`; đặt biến môi trường trong shell hoặc IDE. `DB_URL`, `DB_USER` và `DB_PASSWORD` phải trỏ tới tài khoản API có quyền tối thiểu. `JWT_SECRET` phải là chuỗi ngẫu nhiên tối thiểu 32 byte.
 
 Ví dụ PowerShell:
 
