@@ -7,8 +7,8 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -18,8 +18,11 @@ import org.springframework.transaction.support.TransactionTemplate;
 import vn.edu.vnu.registration.data.*;
 import vn.edu.vnu.registration.data.metrics.QueryTimer;
 import vn.edu.vnu.registration.domain.RegistrationService;
+import vn.edu.vnu.registration.domain.TtlCache;
 import vn.edu.vnu.registration.domain.auth.AuthService;
 import vn.edu.vnu.registration.domain.auth.BoundedPasswordVerifier;
+import vn.edu.vnu.registration.domain.auth.CachingPasswordVerifier;
+import vn.edu.vnu.registration.domain.auth.LimitedPasswordVerifier;
 import vn.edu.vnu.registration.domain.auth.RegistrationPeriodService;
 import vn.edu.vnu.registration.domain.auth.model.Identity;
 import vn.edu.vnu.registration.domain.auth.model.Token;
@@ -98,12 +101,21 @@ public class BackendConfig {
             @Value("${app.auth.bcrypt.enabled:true}") boolean enabled,
             @Value("${app.auth.bcrypt.max-concurrent:8}") int concurrency,
             @Value("${app.auth.bcrypt.queue-capacity:16}") int queueCapacity,
-            @Value("${app.auth.bcrypt.max-wait:200ms}") Duration maxWait
+            @Value("${app.auth.bcrypt.max-wait:200ms}") Duration maxWait,
+            @Value("${app.login.max-concurrent:0}") int loginMaxConcurrent,
+            @Value("${app.login.wait-ms:500}") long loginWaitMs,
+            @Value("${app.login.verify-cache-ttl-ms:0}") long verifyCacheTtlMs,
+            @Value("${app.security.bcrypt-cost:10}") int bcryptCost
     ) {
-        var encoder = new BCryptPasswordEncoder(10);
+        var encoder = new BCryptPasswordEncoder(bcryptCost);
         var bcrypt = metrics.timer("registration.bcrypt");
         PasswordVerifier verifier = (password, hash) -> timer.detailed() ? bcrypt.record(() -> encoder.matches(password, hash)) : encoder.matches(password, hash);
-        if (enabled) verifier = new BoundedPasswordVerifier(verifier, concurrency, queueCapacity, maxWait.toMillis());
+        if (loginMaxConcurrent > 0) {
+            verifier = LimitedPasswordVerifier.wrap(verifier, loginMaxConcurrent, loginWaitMs);
+        } else if (enabled) {
+            verifier = new BoundedPasswordVerifier(verifier, concurrency, queueCapacity, maxWait.toMillis());
+        }
+        verifier = CachingPasswordVerifier.wrap(verifier, verifyCacheTtlMs, 100_000);
         return new AuthService(aRepo, rRepo, tokens.getIfAvailable(BackendConfig::missingTokenGateway), verifier, encoder.encode(UUID.randomUUID().toString()), clock);
     }
 
@@ -125,13 +137,16 @@ public class BackendConfig {
     }
 
     @Bean
-    public SectionService sectionService(SectionRepository sectionRepo, TransactionRunner txRunner) {
-        return new SectionService(sectionRepo, txRunner);
+    public SectionService sectionService(SectionRepository sectionRepo, TransactionRunner txRunner,
+                                         @Value("${app.cache.ttl-ms:1000}") long cacheTtlMs) {
+        // Giới hạn 10 000 tổ hợp tham số tra cứu khác nhau; vượt thì xóa cả cache.
+        return new SectionService(sectionRepo, txRunner, new TtlCache<>(cacheTtlMs, 10_000));
     }
 
     @Bean
-    public RegistrationPeriodService registrationPeriodService(RegistrationPeriodRepository periodRepo, TransactionRunner txRunner, Clock clock) {
-        return new RegistrationPeriodService(periodRepo, txRunner, clock);
+    public RegistrationPeriodService registrationPeriodService(RegistrationPeriodRepository periodRepo, TransactionRunner txRunner, Clock clock,
+                                                               @Value("${app.cache.ttl-ms:1000}") long cacheTtlMs) {
+        return new RegistrationPeriodService(periodRepo, txRunner, clock, new TtlCache<>(cacheTtlMs, 1));
     }
 
     @Bean

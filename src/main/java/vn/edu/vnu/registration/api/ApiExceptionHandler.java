@@ -7,6 +7,7 @@ import org.slf4j.MDC;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -24,6 +25,8 @@ import java.util.Map;
 @RestControllerAdvice
 public class ApiExceptionHandler {
     private static final Logger LOG = LoggerFactory.getLogger(ApiExceptionHandler.class);
+    /** Số giây client nên chờ trước khi gửi lại khi DB bận hoặc hết kết nối. */
+    static final String RETRY_AFTER_SECONDS = "1";
 
     @ExceptionHandler(BusinessException.class)
     ResponseEntity<ErrorBody> business(BusinessException e) {
@@ -31,6 +34,8 @@ public class ApiExceptionHandler {
         if (e.status() == 401) response.header("WWW-Authenticate", "Bearer");
         if ((e.status() == 429 || e.status() == 503) && e.body().details() instanceof Map<?, ?> details && details.get("retryAfter") != null) {
             response.header("Retry-After", String.valueOf(details.get("retryAfter")));
+        } else if (e.status() == 503 && !"AUTH_NOT_CONFIGURED".equals(e.body().code())) {
+            response.header("Retry-After", RETRY_AFTER_SECONDS);
         }
         return response.body(e.body());
     }
@@ -64,11 +69,14 @@ public class ApiExceptionHandler {
         return ResponseEntity.status(415).body(new ErrorBody("UNSUPPORTED_MEDIA_TYPE", "Cần Content-Type application/json.", null));
     }
 
-    @ExceptionHandler(DataAccessException.class)
-    ResponseEntity<ErrorBody> database(DataAccessException e) {
+    // CannotCreateTransactionException: không lấy được kết nối từ pool để mở giao dịch (POST/DELETE /enrollments).
+    // Lớp này không kế thừa DataAccessException nên trước đây rơi xuống handler chung và thành 500.
+    @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})
+    ResponseEntity<ErrorBody> database(Exception e) {
         // Không ghi exception DB: thông điệp có thể chứa giá trị truy vấn hoặc chuỗi kết nối.
         LOG.error("requestId={} databaseFailure={}", MDC.get("requestId"), e.getClass().getSimpleName());
-        return ResponseEntity.status(503).body(new ErrorBody("SERVICE_UNAVAILABLE", "Không thể truy cập cơ sở dữ liệu, vui lòng thử lại.", null));
+        return ResponseEntity.status(503).header("Cache-Control", "no-store").header("Retry-After", RETRY_AFTER_SECONDS)
+                .body(new ErrorBody("SERVICE_UNAVAILABLE", "Không thể truy cập cơ sở dữ liệu, vui lòng thử lại.", null));
     }
 
     @ExceptionHandler(Exception.class)

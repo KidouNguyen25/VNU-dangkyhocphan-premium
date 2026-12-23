@@ -36,11 +36,18 @@ public class EnrollmentRepositoryImpl extends GenericRepositoryImpl implements E
 
     @Override
     public Enrollment enroll(long studentId, long sectionId) {
-        if (update("UPDATE section SET enrolled_count = enrolled_count + 1 WHERE id = ? AND enrolled_count < capacity", sectionId) == 0) {
+        // Một câu lệnh: tăng sĩ số khi còn chỗ rồi chèn lượt đăng ký. Hết chỗ thì UPDATE không khớp dòng nào,
+        // INSERT không chèn gì và kết quả rỗng.
+        var rows = query("""
+                WITH seat AS (UPDATE section SET enrolled_count = enrolled_count + 1 WHERE id = ? AND enrolled_count < capacity RETURNING id)
+                INSERT INTO enrollment (student_id, section_id, status) SELECT ?, id, 'ENROLLED' FROM seat
+                RETURNING id, section_id, created_at
+                """, (rs, row) -> new Enrollment(rs.getLong("id"), rs.getLong("section_id"), rs.getTimestamp("created_at").toInstant()), sectionId, studentId);
+        if (rows.isEmpty()) {
             throw sectionError(409, "SECTION_FULL", "Lớp học phần đã đầy.", sectionId);
         }
 
-        return insertReserved(studentId, sectionId);
+        return rows.get(0);
     }
 
     @Override
@@ -91,10 +98,17 @@ public class EnrollmentRepositoryImpl extends GenericRepositoryImpl implements E
 
     @Override
     public void cancel(long studentId, long enrollmentId, long sectionId) {
-        if (update("DELETE FROM enrollment WHERE id = ? AND student_id = ? AND status = 'ENROLLED'", enrollmentId, studentId) == 0) {
+        // Một câu lệnh: xóa lượt đăng ký và giảm sĩ số của đúng lớp đó.
+        var counts = query("""
+                WITH gone AS (DELETE FROM enrollment WHERE id = ? AND student_id = ? AND status = 'ENROLLED' RETURNING section_id),
+                     seat AS (UPDATE section SET enrolled_count = enrolled_count - 1
+                              WHERE id = ? AND enrolled_count > 0 AND id IN (SELECT section_id FROM gone) RETURNING id)
+                SELECT (SELECT count(*) FROM gone) AS deleted, (SELECT count(*) FROM seat) AS updated
+                """, (rs, row) -> new long[]{rs.getLong("deleted"), rs.getLong("updated")}, enrollmentId, studentId, sectionId).get(0);
+        if (counts[0] == 0) {
             throw error(404, "ENROLLMENT_NOT_FOUND", "Không tìm thấy lượt đăng ký.");
         }
-        if (update("UPDATE section SET enrolled_count = enrolled_count - 1 WHERE id = ? AND enrolled_count > 0", sectionId) != 1) {
+        if (counts[1] != 1) {
             throw new IllegalStateException("Enrollment counter invariant violated");
         }
     }
