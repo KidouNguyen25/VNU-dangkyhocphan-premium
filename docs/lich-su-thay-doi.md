@@ -1,18 +1,36 @@
 # Lịch sử thay đổi và kiểm thử hệ thống đăng ký học phần VNU
 
-Bảng ghi chi tiết **48 commit** của **To Huy**, **Khang Pham**, **KhoiTran05** và **duckysayhello**. 62 commit còn lại trên `main` được gộp thành **Baseline** để đối chiếu.
+## Kết quả nổi bật trên Kaggle
+
+### 1.000 VU · Đối chứng → Bản thử
+
+| Thay đổi | p95 HTTP (ms) | p99 HTTP (ms) | ĐK/s | Kết quả bản thử | Phụ lục |
+|---|---:|---:|---:|---|---|
+| Đăng nhập trước giờ mở đăng ký | 1.283,93 → 841,02 | 1.986,75 → 1.201,03 | 136,37 → **223,07** | p95, p99 và ĐK/s đo trong giai đoạn đăng ký · **175,56 ĐK/s (+28,7%)** nếu tính cả 32,7 giây cấp JWT | [M4](#b4) |
+| Chỉ tái sử dụng JWT | 12.344,06 → 3.900,68 | 14.035,93 → 7.709,71 | 24,24 → 116,85 | 0/3 lượt đạt | [M4](#b4) |
+| Thêm cache đợt đăng ký khi đã tái sử dụng JWT | 1.408 → **1.247** | 3.995 → **3.686** | 192,76 → **202,67** | **↑ 5,1% ĐK/s** · Cả hai đạt 3/3 lượt · Trung bình 3 lượt | [M8](#b8) |
+| Tái sử dụng JWT + 3 tối ưu DB + giới hạn BCrypt | 12.344,06 → 1.207,54 | 14.035,93 → 1.895,5 | 24,24 → **144,96** | **3/3 lượt đạt** · Lỗi 4,45% | [M4](#b4) |
+| Giới hạn 4 lượt BCrypt đồng thời, chờ tối đa 30 giây | 790 → 700,5 | 1.155 → 982,5 | 217,94 → **225,71** | **4/4 lượt đạt** · Cả hai bản dùng cache xác minh và BCrypt cost 8 | [M5 · Vòng 4](#b5) |
+| Dùng hàng đợi khi tranh chỗ | 2.757,03 → 501,62 | 3.879,09 → 823,55 | 49,16 → **30,19** | 0/3 lượt đạt · Khoảng 88% yêu cầu đăng ký nhận mã 429 | [M4](#b4) |
+
+### 10.000 người dùng · Thời gian từ lần bấm đầu đến khi nhận JWT, chỉ tính đăng nhập thành công
+
+| Cấu hình | p95 (s) | p99 (s) | Số người nhận JWT trung bình | Thời gian cấp đủ (s) | Lượt đạt | Phụ lục |
+|---|---:|---:|---:|---:|---:|---|
+| Tắt LoginGate | 57,35 | 59,48 | 1.839,5 | — | 0/2 | [M2 · S3](#b2) |
+| LoginGate, 3 suất, có thử lại | 409,28 | 447,86 | 10.000 | 481 | 2/2 | [M2 · S3](#b2) |
+| LoginGate, 4 suất, có thử lại | 342,17 | 376,14 | 10.000 | **406** | 2/2 | [M2 · S3](#b2) |
+
+### 10.000 VU · D6 bắt buộc đăng nhập · Trung vị 3 lượt
+
+| Bản | p95 HTTP (ms) | p99 HTTP (ms) | Yêu cầu ĐK đã gửi / mục tiêu | ĐK thành công | Lượt đạt | Phụ lục |
+|---|---:|---:|---:|---:|---:|---|
+| B0 · Gốc | 60.733,28 | 64.317,7 | 2/10.000 | 0 | **0/3** | [M7](#b7) |
+| B2 · Pha 3 | 60.036,71 | 60.283,11 | 2/10.000 | 0 | **0/3** | [M7](#b7) |
 
 ## Mục lục
 
-[Kiến trúc baseline](#baseline) · [Lịch sử thay đổi](#changes) · [Kiểm tải trên Kaggle](#bench)
-
-**Các bài đo** — [Baseline](#b0) · [To Huy](#b1) · [LoginGate](#b2) · [Cache và Tomcat](#b3) · [Huy–Khang](#b4) · [JVM và BCrypt](#b5) · [Pha 2](#b6) · [Pha 3](#b7)
-
-## Kết quả đáng chú ý
-
-- **Đăng nhập trước ở 1.000 VU trên Kaggle** — Trong thử nghiệm Huy–Khang, số đăng ký thành công tăng từ 136,37 lên 223,07 lượt/giây trong giai đoạn đăng ký. Tính cả 32,7 giây cấp JWT, kết quả còn 175,56 lượt/giây.
-- **1.000 người dùng ảo trên Kaggle** — Nhánh `feature/duckysayhello` đạt 225,7 lượt đăng ký thành công/giây, p95 toàn hệ thống 0,70 giây, không có lỗi. Kết quả này dùng cache xác minh mật khẩu và BCrypt cost 8 trong cấu hình thử nghiệm. [Vòng 4][base]
-- **10.000 người dùng trên Kaggle** — [LoginGate][gate] cấp đủ 10.000 JWT sau 481 giây khi cho phép thử lại với 3 suất xử lý. Trong [bài thử toàn luồng pha 3][h3] của nhánh Huy, cả 30 lượt ở 10.000 VU đều trượt ngưỡng k6. **Chưa có kết quả xác nhận đạt D6**.
+[Kiến trúc baseline](#baseline) · [Lịch sử thay đổi](#changes) · [Phụ lục kiểm tải M0–M8](#bench)
 
 <a id="baseline"></a>
 
@@ -109,6 +127,8 @@ Java 17 là phiên bản cấu hình trong Maven và Docker. [Bài thử tải p
 
 ## Lịch sử thay đổi mã nguồn và cấu trúc
 
+Bảng ghi chi tiết **49 commit** của **To Huy**, **Khang Pham**, **KhoiTran05** và **duckysayhello**. 62 commit còn lại trên `main` được gộp thành **Baseline** để đối chiếu.
+
 Ngày trong bảng theo ngày tác giả Git (giờ Việt Nam). Ngày chạy thử có thể khác ngày commit. Riêng ba commit đầu tiên của To Huy trên `feature/tohuy2710` được ghi chung vào ngày 20/11/2026 theo quy ước của báo cáo.
 
 Cột cuối liên kết đến nhóm phép đo trên Kaggle. Dấu — nghĩa là chưa có phép đo Kaggle riêng cho thay đổi đó. Lịch sử gồm các thay đổi backend, kịch bản k6 và tài liệu của từng nhánh.
@@ -121,7 +141,7 @@ Cột cuối liên kết đến nhóm phép đo trên Kaggle. Dấu — nghĩa l
 | 20/11/2026 | **Trả kết quả ngay khi ghi**<br>`feature/tohuy2710`<br>`892664d` | Dùng `UPDATE … RETURNING` để lấy nội dung phản hồi đã lưu, bỏ bước đọc lại. | To Huy | [M4](#b4) |
 | 20/11/2026 | **Rút ngắn thời gian giữ khóa lớp**<br>`feature/tohuy2710`<br>`84aac40` | Đọc danh sách đã đăng ký sau khi khóa tài khoản và trước khi khóa các lớp. | To Huy | [M4](#b4) |
 | 21/11/2026 | **Tự động hóa notebook Kaggle**<br>`feature/huy`<br>[`7e277c7`](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/commit/7e277c72fcce7197d0acea1b9bc0ac0f20c4bd70) | Thêm công cụ đóng gói mã nguồn, tạo notebook và điều phối lượt thử tải. | To Huy | [M1](#b1) |
-| 21/11/2026 | **Dùng lại JWT trong k6**<br>`feature/khangpham`<br>[`7d91c62`](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/commit/7d91c6280fa6213499e3131a51fe4b6459d9fc1b) | Mỗi VU giữ token riêng, làm mới trước hạn, xóa khi gặp 401 và chờ trước khi thử lại. | Khang Pham | [M4](#b4) |
+| 21/11/2026 | **Dùng lại JWT trong k6**<br>`feature/khangpham`<br>[`7d91c62`](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/commit/7d91c6280fa6213499e3131a51fe4b6459d9fc1b) | Mỗi VU giữ token riêng, làm mới trước hạn, xóa khi gặp 401 và chờ trước khi thử lại. | Khang Pham | [M4](#b4) · [M8](#b8) |
 | 22/11/2026 | **Tách tải đăng nhập và đăng ký**<br>`feature/tohuy2710`<br>`d07c30d` | Chạy hai tiến trình để phân biệt chi phí đăng nhập với xử lý nghiệp vụ. | To Huy | [M1](#b1) |
 | 22/11/2026 | **Đo chi phí BCrypt**<br>`feature/khoitlm`<br>[`c524bd7`](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/commit/c524bd7dfaf46b067d890cbedee3cebafe437eef) | Đo thời gian xác minh mật khẩu với cost 8, 10, 12 và nhiều mức đồng thời. | KhoiTran05 | [M2](#b2) |
 | 24/11/2026 | **Truy vấn lịch sử đăng ký**<br>`feature/tohuy2710`<br>`1beb1c3` | Tạo lịch sử học tập và thử chỉ đọc các trường cần kiểm tra nghiệp vụ. | To Huy | [M1](#b1) |
@@ -160,7 +180,8 @@ Cột cuối liên kết đến nhóm phép đo trên Kaggle. Dấu — nghĩa l
 | 15/12/2026 | **Bộ đo JVM vòng 3**<br>`feature/duckysayhello`<br>[`8b3b659`](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/commit/8b3b65968b427174db8ba9d843b5af3ae16ef517) | Thử ParallelGC, luồng ảo, giảm log và giảm pool DB còn 10 kết nối. | duckysayhello | [M5](#b5) |
 | 16/12/2026 | **Đổi cơ chế khóa**<br>`feature/duckysayhello`<br>[`497e59a`](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/commit/497e59a031ecb503f61db221f9851d0ec76ab7d7) | Thay synchronized bằng ReentrantLock trong cache và bộ giới hạn tốc độ để tránh ghim luồng trên Java 21. | duckysayhello | [M5](#b5) |
 | 17/12/2026 | **Hàng đợi BCrypt vòng 4**<br>`feature/duckysayhello`<br>[`9120974`](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/commit/9120974a769a4981d680a76b04a2369fd5c2f7b9) | Thử 4 suất BCrypt, chờ tối đa 30 giây kết hợp cache xác minh, cost 8 và ParallelGC. | duckysayhello | [M5](#b5) |
-| 18/12/2026 | **Cache đợt đăng ký khi đăng nhập**<br>`feature/khangpham`<br>[`724bb32`](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/commit/724bb32a0c1daa18a353dd4edf591d1902a8f241) | Caffeine lưu kết quả 1 giây khi bật, xóa sau cập nhật thành công. Các nghiệp vụ khác vẫn đọc DB. | Khang Pham | — |
+| 18/12/2026 | **Cache đợt đăng ký khi đăng nhập**<br>`feature/khangpham`<br>[`724bb32`](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/commit/724bb32a0c1daa18a353dd4edf591d1902a8f241) | Caffeine lưu kết quả 1 giây khi bật, xóa sau cập nhật thành công. Các nghiệp vụ khác vẫn đọc DB. | Khang Pham | [M8](#b8) |
+| 19/12/2026 | **Đối chứng JWT và cache đợt đăng ký**<br>`feature/khangpham`<br>[`2aa73b1`](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/commit/2aa73b1c85c63d17fc4e3f4a72171841b347a1f9) | Lưu notebook Kaggle so sánh bốn cấu hình, mỗi cấu hình chạy ba lượt tại 1.000 VU. | Khang Pham | [M8](#b8) |
 | 20/12/2026 | **Ghi theo nhóm khi đăng ký nhiều lớp**<br>`feature/huy`<br>[`3f5cdf3`](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/commit/3f5cdf3ccf0b26fb0dd6f407ca7a0d3f32be6070) | Với 5 lớp, gộp 10 lệnh ghi thành 2, giữ rollback và thứ tự kết quả. | To Huy | [M7](#b7) · 5 lớp/đơn |
 | 20/12/2026 | **Kiểm tra lịch và đọc dữ liệu**<br>`feature/huy`<br>[`3f5cdf3`](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/commit/3f5cdf3ccf0b26fb0dd6f407ca7a0d3f32be6070) | Dùng tập hợp và bitmask để dò trùng. Thử đọc 4 trường thay cho toàn bộ bản ghi. | To Huy | — |
 | 20/12/2026 | **So sánh JDBC, JPA và cache**<br>`feature/huy`<br>[`3f5cdf3`](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/commit/3f5cdf3ccf0b26fb0dd6f407ca7a0d3f32be6070) | Thêm profile đo JPA và thử cache trang lớp. Backend chính tiếp tục dùng JDBC. | To Huy | — |
@@ -174,7 +195,9 @@ Cột cuối liên kết đến nhóm phép đo trên Kaggle. Dấu — nghĩa l
 
 <a id="bench"></a>
 
-## Kết quả kiểm tải trên Kaggle
+## Phụ lục · Kết quả kiểm tải trên Kaggle
+
+[M0 · Baseline](#b0) · [M1 · Bốn thử nghiệm độc lập](#b1) · [M2 · LoginGate](#b2) · [M3 · Cache và Tomcat](#b3) · [M4 · Huy–Khang](#b4) · [M5 · JVM và BCrypt](#b5) · [M6 · Pha 2](#b6) · [M7 · Pha 3](#b7) · [M8 · JWT và cache đợt đăng ký](#b8)
 
 Mỗi dòng ứng với một cấu hình và một mức tải. **VU** là số người dùng ảo. **req/s** đếm mọi yêu cầu HTTP, **ĐK/s** chỉ đếm lượt đăng ký thành công. Độ trễ tính bằng **ms**. p95 và p99 mặc định tính trên HTTP, trừ khi tiêu đề ghi rõ thao tác.
 
@@ -448,26 +471,20 @@ Gốc dùng khóa ReentrantLock và thêm J vào cấu hình gốc vòng 3. T b�
 
 ### M6. To Huy · Pha 2 · p95 < 3.000 ms, p99 < 5.000 ms, lỗi < 1%
 
-[Báo cáo pha 2][h2]. Đối chứng Kaggle dùng một lớp mỗi đơn nên không kích hoạt ghi theo nhóm.
+M6 dùng [đối chứng riêng](../load/results/phase2/manifest.json) trên nền `626916c`. [Bản thử](../load/results/phase2/kaggle-candidate.csv) được so với [bản gốc](../load/results/phase2/kaggle-control.csv) cùng mức tải. [Bản thử pha 2][h2] gộp nhiều thay đổi nên chưa thể kết luận về hiệu quả của từng thay đổi.
 
-#### Toàn luồng · Một lần đăng nhập mỗi VU
+- Gộp cập nhật sĩ số và thêm đăng ký thành hai lệnh SQL cho đơn nhiều lớp.
+- Đo thời gian truy vấn JDBC và xuất số liệu qua Prometheus.
 
-[Bản gốc](../load/results/phase2/kaggle-control.csv) và [bản thử](../load/results/phase2/kaggle-candidate.csv) đạt 7/7 bất biến trong cả 48 lượt. Ở 10.000 VU, toàn bộ yêu cầu là đăng nhập thất bại. Không có mẫu p95 đăng ký.
+#### Toàn luồng · Từ 5.000 VU · Một lần đăng nhập mỗi VU
+
+Mỗi đơn chỉ có một lớp nên kịch bản không kích hoạt ghi theo nhóm. Cả 12 lượt đều giữ đủ 7/7 bất biến nhưng không đạt ngưỡng hiệu năng.
+
+- **5.000 VU** · Trung vị ĐK/s của cả hai bản đều bằng 0. Mỗi bản chỉ có đăng ký thành công ở lượt đầu.
+- **10.000 VU** · Mọi yêu cầu đều thất bại khi đăng nhập.
 
 | Môi trường | Bản | VU | p95 | p99 | p95 login | p95 ĐK | req/s | ĐK/s | Lỗi (%) | Số lượt đạt |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Kaggle | Gốc | 50 | 6,34 | 9,02 | 126,06 | 7 | 74,08 | 18,05 | 0 | 3/3 |
-| Kaggle | Thử | 50 | 6,81 | 9,68 | 127,81 | 8 | 74,01 | 18,08<br>(↑ 0,2%) | 0 | 3/3 |
-| Kaggle | Gốc | 100 | 6,92 | 9,58 | 127,03 | 8 | 147,52 | 35,39 | 0 | 3/3 |
-| Kaggle | Thử | 100 | 8,48 | 12,37 | 130,73 | 10 | 147,26 | 35,3 | 0 | 3/3 |
-| Kaggle | Gốc | 300 | 8,74 | 14,5 | 143,61 | 11 | 439,79 | 103,65 | 0 | 3/3 |
-| Kaggle | Thử | 300 | 11,73 | 21,79 | 152,79 | 15 | 438,74 | 103,43 | 0 | 3/3 |
-| Kaggle | Gốc | 500 | 45,82 | 219,25 | 1.295,94 | 61 | 717,12 | 168,23 | 0 | 3/3 |
-| Kaggle | Thử | 500 | 98,56 | 506,28 | 2.174,15 | 117 | 696,77 | 163,4 | 0 | 3/3 |
-| Kaggle | Gốc | 1.000 | 686,76 | 6.944,03 | 13.205,18 | 593 | 898,88 | 208,48 | 0 | 0/3 |
-| Kaggle | Thử | 1.000 | 1.097,28 | 7.602,49 | 15.299,1 | 842,9 | 753,7 | 174,89 | 0 | 0/3 |
-| Kaggle | Gốc | 2.000 | 20.295,7 | 38.800,49 | 45.170,55 | 1.541,65 | 493,57 | 105,4 | 0 | 0/3 |
-| Kaggle | Thử | 2.000 | 26.786,55 | 43.898,2 | 49.915,17 | 2.130,7 | 391,67 | 82,81 | 0 | 0/3 |
 | Kaggle | Gốc | 5.000 | 60.707,02 | 61.228,65 | 60.778,01 | — | 47,2 | 0 | 86,18 | 0/3 |
 | Kaggle | Thử | 5.000 | 60.175,05<br>(↓ 0,9%) | 60.551,14<br>(↓ 1,1%) | 60.175,05<br>(↓ 1,0%) | — | 56,11<br>(↑ 18,9%) | 0 | 100 | 0/3 |
 | Kaggle | Gốc | 10.000 | 62.676 | 72.846,11 | 62.676 | — | 75,19 | 0 | 100 | 0/3 |
@@ -508,6 +525,28 @@ Mỗi bài yêu cầu đủ 10.000 vòng và 10.000 lần gửi đăng ký. Bài
 | 500 lớp, 5 lớp/đơn | B2 | 16.790,13<br>(↓ 10,3%) | 49.673,4 | 149,55 | 10.000 | 10.000 | 8.307<br>(↑ 0,2%) | 16,93<br>(↓ 0,8%) | 0/3 |
 | D6 bắt buộc login | B0 | 60.733,28 | 64.317,7 | 66,69 | 12.802 | 2 | 0 | 88,09 | 0/3 |
 | D6 bắt buộc login | B2 | 60.036,71<br>(↓ 1,1%) | 60.283,11<br>(↓ 6,3%) | 70,14<br>(↑ 5,2%) | 12.694 | 2 | 0 | 89,07 | 0/3 |
+
+<a id="b8"></a>
+
+### M8. Khang Pham · Tái sử dụng JWT và cache đợt đăng ký · 1.000 VU
+
+| Thiết lập | Chi tiết |
+|---|---|
+| Nguồn | [Notebook Kaggle · Trung bình 3 lượt mỗi cấu hình](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/blob/2aa73b1c85c63d17fc4e3f4a72171841b347a1f9/load/notebooks/vnu-login-three-repeats.ipynb) · [Cấu hình trên nhánh feature/khangpham](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/blob/2aa73b1c85c63d17fc4e3f4a72171841b347a1f9/docs/phase-2-auth.md) |
+| JWT | Baseline và Cache-only đăng nhập mỗi vòng · JWT-only và JWT + Cache dùng lại JWT của từng VU |
+| Cache | Caffeine lưu thông tin đợt đăng ký trong 1 giây cho bước đăng nhập · Xóa cache trong JVM sau khi cập nhật đợt thành công |
+| [Dữ liệu lưu trong cache](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/blob/2aa73b1c85c63d17fc4e3f4a72171841b347a1f9/src/main/java/vn/edu/vnu/registration/domain/auth/model/RegistrationPeriod.java) | Học kỳ, giờ mở đăng nhập, giờ mở đăng ký, giờ đóng đăng ký, trạng thái đợt đăng ký và giới hạn tín chỉ |
+| QC pha 1 | p95 HTTP < 3.000 ms · p99 HTTP < 5.000 ms · Lỗi HTTP < 10% |
+
+| Chỉ số | Baseline | JWT-only | Cache-only | JWT + Cache |
+|---|---:|---:|---:|---:|
+| HTTP p95 (ms) | 12.456 | 1.408 | 13.201 | **1.247** |
+| HTTP p99 (ms) | 15.527 | 3.995 | 17.497 | **3.686** |
+| Login p95 thành công (ms) | 15.456 | 7.909 | 17.466 | **7.511** |
+| HTTP req/s | 146,30 | 779,68 | 144,74 | **819,46** |
+| Đăng ký thành công/s | 28,72 | 192,76 | 28,34 | **202,67** |
+| Tỷ lệ lỗi HTTP | 0,0541% | 0,0035% | 0,0395% | **0,0020%** |
+| Số lần đạt QC pha 1 | 0/3 | 3/3 | 0/3 | **3/3** |
 
 [p1]: https://github.com/tohuy2710/VNU-dangkyhocphan-premium/blob/11bbb1315b723996206f989d0fb04e265355f823/docs/load-test-report.md
 [gate]: https://github.com/tohuy2710/VNU-dangkyhocphan-premium/blob/98b49bca27c0ead4a35bd0a28c6b80a72af3b10b/docs/phase-2-login-report.md
