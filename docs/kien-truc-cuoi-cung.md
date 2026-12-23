@@ -1,6 +1,6 @@
 # Kiến trúc cuối cùng · Hệ thống đăng ký học phần VNU
 
-**Sau pha 3** · [Mã nguồn `57d1586`](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/tree/57d1586994328a5294c8840bfb159f473c518560) · [Báo cáo kiểm tải](lich-su-thay-doi.md#bench)
+**Bản hợp nhất sau pha 3** · [Báo cáo kiểm tải](lich-su-thay-doi.md#bench)
 
 ## 1. Kiến trúc mặc định
 
@@ -11,10 +11,13 @@ flowchart TB
     subgraph API["Một ứng dụng Spring Boot · Java 21 · Tomcat :8080"]
         WEB["Spring Security · ApiSecurityFilter<br/>Giới hạn tần suất · Xác minh JWT · Phân quyền"]
         WEB --> C["ApiController<br/>REST /api/v1"]
-        C --> R["RegistrationService"]
+        C -->|Đăng nhập| G["LoginGate · Giới hạn theo mã đăng nhập<br/>LoginAdmissionController tùy chọn"]
+        G --> R["RegistrationService"]
+        C -->|Nghiệp vụ khác| R
         R --> A["AuthService<br/>BCrypt · Cấp JWT"]
         R --> P["RegistrationPeriodService<br/>Đợt đăng ký"]
         R --> S["SectionService<br/>Lớp học phần"]
+        S & P -.-> T["TtlCache · Kết quả GET<br/>Lớp và đợt đăng ký · 1 giây"]
         R --> E["EnrollmentService<br/>Đăng ký · Hủy"]
         E -->|Đăng ký| I["IdempotencyService<br/>Xử lý yêu cầu gửi lại"]
         A & P & S & E & I --> D["Repository · Spring JDBC<br/>HikariCP · Tối đa 20 kết nối"]
@@ -34,6 +37,16 @@ flowchart TB
 | [Giới hạn tần suất](../src/main/java/vn/edu/vnu/registration/api/MemoryRateLimiter.java) | Bộ đếm trong bộ nhớ từng API theo IP, tài khoản và mã đăng nhập |
 | [Ghi dữ liệu](../src/main/java/vn/edu/vnu/registration/config/BackendConfig.java) | REST đồng bộ · Ghi theo nhóm khi đơn có nhiều lớp · Trả kết quả sau giao dịch |
 
+### Các giới hạn khi đăng nhập
+
+| Biến cấu hình | Giá trị mặc định và phạm vi |
+|---|---|
+| `LOGIN_GATE_ENABLED`, `LOGIN_MAX_CONCURRENT` | Bật LoginGate trước giới hạn theo mã. Giá trị 0 chọn số CPU trừ 1, tối thiểu 1 suất. |
+| `LOGIN_ADMISSION_ENABLED`, `LOGIN_ADMISSION_MAX_CONCURRENT` | Tắt giới hạn bổ sung của Compose perf. Khi bật, mặc định cho phép 3 lượt. |
+| `AUTH_BCRYPT_ENABLED` | Bật giới hạn 8 lượt xác minh mật khẩu, 16 chỗ chờ, tối đa 200 ms. |
+| `LOGIN_BCRYPT_MAX_CONCURRENT` | Mặc định 0. Giá trị dương chọn LimitedPasswordVerifier thay cho BoundedPasswordVerifier. |
+| `CACHE_TTL_MS` | 1.000 ms cho GET /sections và GET /registration. Đặt 0 để tắt lớp cache này. |
+
 ## 2. Đăng nhập trước giờ mở đăng ký
 
 ```mermaid
@@ -42,7 +55,7 @@ sequenceDiagram
     participant API as API Spring Boot
     participant DB as PostgreSQL
     SV->>API: POST /api/v1/auth/login
-    API->>API: Giới hạn theo IP và mã đăng nhập
+    API->>API: Giới hạn IP, qua LoginGate rồi kiểm tra hạn mức theo mã
     API->>DB: Tìm tài khoản
     DB-->>API: Thông tin tài khoản và mật khẩu đã băm
     API->>API: Xác minh bằng BCrypt
@@ -92,11 +105,11 @@ flowchart TD
 
 | Thành phần | Cách hoạt động |
 |---|---|
-| [Phạm vi thử nghiệm](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/blob/2aa73b1c85c63d17fc4e3f4a72171841b347a1f9/docs/phase-2-auth.md) | Sơ đồ mô tả cấu hình JWT + Cache trên `feature/khangpham`. Bản `master` ở mục 1 chưa tích hợp cache đợt đăng ký. |
+| [Phạm vi thử nghiệm](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/blob/2aa73b1c85c63d17fc4e3f4a72171841b347a1f9/docs/phase-2-auth.md) | Sơ đồ mô tả cấu hình JWT + Cache trên `feature/khangpham`. Bản hợp nhất đã có cache cho bước đăng nhập, mặc định tắt. |
 | JWT phía k6 | Mỗi VU giữ JWT riêng, làm mới trước khi hết hạn và xóa khi gặp HTTP 401. |
 | [Cache phía API](https://github.com/tohuy2710/VNU-dangkyhocphan-premium/blob/2aa73b1c85c63d17fc4e3f4a72171841b347a1f9/src/main/java/vn/edu/vnu/registration/data/RegistrationPeriodRepositoryImpl.java) | Mặc định tắt trên nhánh thử nghiệm. Bật bằng `LOGIN_PERIOD_CACHE=true` và đặt `LOGIN_PERIOD_CACHE_TTL=1s`. Chỉ bước đăng nhập đọc cache, kể cả kết quả không có đợt mở. |
 | Dữ liệu lưu | Học kỳ (`term`), giờ mở đăng nhập (`loginOpensAt`), giờ mở đăng ký (`opensAt`), giờ đóng đăng ký (`closesAt`), trạng thái đợt (`status`) và giới hạn tín chỉ (`creditLimit`). |
-| Cập nhật đợt | Sau khi giao dịch cập nhật thành công, API xóa cache trong JVM hiện tại. Tra cứu đợt, đăng ký và hủy vẫn đọc trực tiếp từ PostgreSQL. |
+| Cập nhật đợt | Sau khi giao dịch cập nhật thành công, API xóa cache trong JVM hiện tại. Đăng ký và hủy vẫn kiểm tra đợt trực tiếp trong PostgreSQL. GET /registration dùng cache riêng. |
 
 #### [M8 · Kaggle · 1.000 VU · Trung bình 3 lượt mỗi cấu hình](lich-su-thay-doi.md#b8)
 

@@ -1,5 +1,7 @@
 # Pha 2: các thay đổi kỹ thuật để tăng hiệu năng
 
+> Trên bản hợp nhất, đặt `LOGIN_BCRYPT_MAX_CONCURRENT` để điều chỉnh LimitedPasswordVerifier. Biến `LOGIN_MAX_CONCURRENT` trong phép đo cũ hiện điều khiển LoginGate.
+
 Tài liệu ghi lại từng thay đổi kỹ thuật của pha 2 nhằm tăng hiệu năng. Với mỗi thay đổi có: vấn đề nó giải quyết, cách làm, nơi sửa trong code, cấu hình, số đo và cái giá phải trả. Số liệu chi tiết từng lần chạy nằm ở `load/results/BASELINE.md` và `load/results/kaggle/`.
 
 ## 1. Kết quả chính

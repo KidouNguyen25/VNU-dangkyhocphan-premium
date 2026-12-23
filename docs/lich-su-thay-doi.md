@@ -30,6 +30,8 @@
 
 ## Mục lục
 
+[Hướng dẫn dự án](../HUONG-DAN.md) · [Kiến trúc sau hợp nhất](kien-truc-cuoi-cung.md) · [Báo cáo JVM và BCrypt](phase-2-performance-duckysayhello.md)
+
 [Kiến trúc baseline](#baseline) · [Lịch sử thay đổi](#changes) · [Phụ lục kiểm tải M0–M8](#bench)
 
 <a id="baseline"></a>
