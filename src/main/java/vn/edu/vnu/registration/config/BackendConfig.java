@@ -54,8 +54,12 @@ public class BackendConfig {
     }
 
     @Bean
-    public RegistrationPeriodRepository registrationPeriodRepository(JdbcTemplate jdbc, QueryTimer timer) {
-        return new RegistrationPeriodRepositoryImpl(jdbc, timer);
+    public RegistrationPeriodRepository registrationPeriodRepository(
+            JdbcTemplate jdbc, QueryTimer timer,
+            @Value("${app.auth.login-period-cache.enabled:false}") boolean enabled,
+            @Value("${app.auth.login-period-cache.ttl:1s}") Duration ttl
+    ) {
+        return new RegistrationPeriodRepositoryImpl(jdbc, timer, enabled, ttl);
     }
 
     @Bean

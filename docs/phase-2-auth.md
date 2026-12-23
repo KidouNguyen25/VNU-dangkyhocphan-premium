@@ -1,4 +1,25 @@
-# Hai hướng cải tiến đăng nhập
+# Cải tiến đăng nhập pha 2
+
+## Cache đợt đăng ký khi đăng nhập
+
+Để đo JWT + Cache như trên Kaggle, đặt các biến sau trong file `.env` của Docker Compose
+hoặc trong môi trường chạy Java.
+
+```dotenv
+LOGIN_PERIOD_CACHE=true
+LOGIN_PERIOD_CACHE_TTL=1s
+AUTH_BCRYPT_ENABLED=false
+```
+
+Tạo lại container API hoặc khởi động lại ứng dụng sau khi đổi cấu hình.
+Dùng `full_scenario_phase2.js` cho JWT + Cache và `full_scenario.js` cho Cache-only.
+Tắt `LOGIN_PERIOD_CACHE` để đo JWT-only với kịch bản pha 2.
+Notebook Kaggle cũ tự chèn mã cache vào dataset cũ. Khi dùng mã nguồn này, bỏ bước chèn mã đó.
+
+Cache mặc định tắt để giữ hành vi cũ. TTL phải dương, tính từ lúc ghi. Caffeine lưu cả kết quả
+không có đợt mở. Chỉ login đọc cache. Xem thông tin và đăng ký học phần vẫn đọc trực tiếp.
+Sau khi giao dịch cập nhật đợt đăng ký thành công, ứng dụng xóa cache trong JVM hiện tại.
+Thay đổi trực tiếp ở DB hoặc từ JVM khác có thể chưa được thấy cho đến khi hết TTL.
 
 ## Dùng lại JWT
 

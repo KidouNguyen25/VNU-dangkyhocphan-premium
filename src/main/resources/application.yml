@@ -36,6 +36,9 @@ app:
     max-concurrent: ${LOGIN_MAX_CONCURRENT:3}
     acquire-timeout-ms: ${LOGIN_ACQUIRE_TIMEOUT_MS:100}
   auth:
+    login-period-cache:
+      enabled: ${LOGIN_PERIOD_CACHE:false}
+      ttl: ${LOGIN_PERIOD_CACHE_TTL:1s}
     bcrypt:
       enabled: ${AUTH_BCRYPT_ENABLED:true}
       max-concurrent: ${AUTH_BCRYPT_MAX_CONCURRENT:8}
