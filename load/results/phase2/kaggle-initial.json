@@ -1,0 +1,28 @@
+[
+  {
+    "variant": "control",
+    "p95_ms": 2995.7,
+    "p99_ms": 10598.6,
+    "enroll_p95_ms": 1990.1,
+    "login_p95_ms": 16330.6,
+    "req_s": 556.0,
+    "requests": 67282,
+    "errors_pct": 0.0,
+    "invariant_1000": "PASS",
+    "invariant_sweep": true,
+    "processing": 0
+  },
+  {
+    "variant": "candidate",
+    "p95_ms": 3694.4,
+    "p99_ms": 11942.9,
+    "enroll_p95_ms": 2090.5,
+    "login_p95_ms": 18690.1,
+    "req_s": 504.9,
+    "requests": 60585,
+    "errors_pct": 0.0,
+    "invariant_1000": "PASS",
+    "invariant_sweep": true,
+    "processing": 0
+  }
+]

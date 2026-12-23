@@ -1,0 +1,96 @@
+--- a/src/main/java/vn/edu/vnu/registration/api/ApiController.java
++++ b/src/main/java/vn/edu/vnu/registration/api/ApiController.java
+@@ -55,8 +55,11 @@
+     }
+ 
+     @PostMapping("/auth/login")
++    @Operation(summary = "Đăng nhập và nhận JWT")
+     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = Token.class)))
+-    @Operation(summary = "Đăng nhập và nhận JWT", description = "Khi quá tải đăng nhập, HTTP 503 kèm Retry-After tính bằng giây.")
++    @ApiResponse(responseCode = "503", description = "SERVICE_UNAVAILABLE",
++            headers = @io.swagger.v3.oas.annotations.headers.Header(name = "Retry-After", description = "Số giây trước khi thử lại nếu quá tải"),
++            content = @Content(schema = @Schema(implementation = ErrorBody.class)))
+     public Token login(
+             @Valid
+             @RequestBody
+--- a/src/main/java/vn/edu/vnu/registration/api/MemoryRateLimiter.java
++++ b/src/main/java/vn/edu/vnu/registration/api/MemoryRateLimiter.java
+@@ -8,20 +8,17 @@
+ import java.time.Clock;
+ import java.util.concurrent.ConcurrentHashMap;
+ import java.util.concurrent.atomic.AtomicInteger;
+-import java.util.Iterator;
+-import org.springframework.scheduling.annotation.EnableScheduling;
+-import org.springframework.scheduling.annotation.Scheduled;
++import java.util.concurrent.atomic.AtomicLong;
+ import java.util.Map;
+ 
+ @Component
+-@EnableScheduling
+ @ConditionalOnProperty(name="app.rate-limit.backend", havingValue="memory", matchIfMissing=true)
+ public class MemoryRateLimiter implements RateLimiter {
+     private record Window(long expires, int count) {}
+     private final Map<String, Window> windows = new ConcurrentHashMap<>();
+     private final Clock clock;
+     private final int ipLimit, accountLimit, loginLimit;
+-    private Iterator<Map.Entry<String, Window>> cleanup;
++    private final AtomicLong nextCleanup = new AtomicLong();
+     private final AtomicInteger activeKeys = new AtomicInteger();
+     private final int maxKeys;
+ 
+@@ -60,21 +57,14 @@
+     }
+ 
+ 
+-    // Only the scheduler advances this cursor. Conditional removal preserves renewed windows.
+-    @Scheduled(fixedDelay = 1000)
+-    synchronized void expireWindows() {
+-        long now = clock.millis();
+-        if (cleanup == null || !cleanup.hasNext()) cleanup = windows.entrySet().iterator();
+-        for (int i = 0; i < 1024 && cleanup.hasNext(); i++) {
+-            var entry = cleanup.next();
+-            if (entry.getValue().expires() <= now && windows.remove(entry.getKey(), entry.getValue())) {
+-                activeKeys.decrementAndGet();
+-            }
+-        }
+-    }
+-
+     private void take(String key, int limit) {
+         long now = clock.millis();
++        long due = nextCleanup.get();
++        if (now >= due && nextCleanup.compareAndSet(due, now + 60_000)) {
++            windows.forEach((k, w) -> {
++                if (w.expires() <= now && windows.remove(k, w)) activeKeys.decrementAndGet();
++            });
++        }
+         windows.compute(key, (k, current) -> {
+             if (current == null && activeKeys.incrementAndGet() > maxKeys) {
+                 activeKeys.decrementAndGet();
+--- a/load/k6/full_scenario.js
++++ b/load/k6/full_scenario.js
+@@ -37,7 +37,7 @@
+ export const options = {
+   scenarios: { dkhp_full: mode === 'login-wave'
+     ? { executor: 'constant-arrival-rate', rate: vus, timeUnit: __ENV.WAVE || '30s',
+-        duration: __ENV.WAVE || '30s', preAllocatedVUs: Math.min(200, vus), maxVUs: Math.min(vus, Number(__ENV.WAVE_MAX_VUS || 400)) }
++        duration: __ENV.WAVE || '30s', preAllocatedVUs: Math.min(200, vus), maxVUs: vus }
+     : once
+     ? { executor: 'per-vu-iterations', vus, iterations: 1, maxDuration: '30m' }
+     : { executor: 'ramping-vus', startVUs: 0, stages: [
+@@ -48,7 +48,6 @@
+   thresholds: {
+     http_req_duration: ['p(95)<3000', 'p(99)<5000'],
+     error_rate: ['rate<0.01'],
+-    ...(mode === 'login-wave' ? { http_reqs: ['count==' + vus], login_success: ['count==' + vus] } : {}),
+     ...(once ? { registration_attempts: ['count==' + vus], iterations: ['count==' + vus] } : {}),
+     ...(d6 || mode === 'preauth' ? { http_reqs: ['count==' + (5 * vus)] } : {}),
+   },
+@@ -124,8 +123,6 @@
+ 
+ export default function () {
+   const index = offset + (mode === 'login-wave' ? execution.scenario.iterationInTest : __VU - 1);
+-  // k6 can schedule an extra iteration exactly on the arrival window boundary.
+-  if (mode === 'login-wave' && index >= offset + vus) return;
+   const code = accounts[index] ? accounts[index].code : 'SV' + String(index + 1).padStart(5, '0');
+   if (mode === 'login' || mode === 'login-wave') { authenticate(code); return; }
+   const preissued = index < offset + prepared && tokens[index];

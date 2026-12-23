@@ -1,13 +1,14 @@
 package vn.edu.vnu.registration.domain.enrollment;
 
 import vn.edu.vnu.registration.domain.auth.model.RegistrationPeriod;
+import vn.edu.vnu.registration.domain.enrollment.model.EnrollmentView;
 import vn.edu.vnu.registration.domain.enrollment.model.Registered;
 import vn.edu.vnu.registration.domain.enrollment.model.Section;
 import vn.edu.vnu.registration.domain.exception.BusinessException;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import static vn.edu.vnu.registration.domain.exception.BusinessException.sectionError;
 
@@ -15,10 +16,20 @@ public class EnrollmentUtil {
     private EnrollmentUtil() {}
 
     public static void checkEnrollment(RegistrationPeriod period, List<Section> targets, List<Registered> existing) {
-        var sections = existing.stream().map(r -> r.section().id()).collect(Collectors.toSet());
-        var courses = existing.stream().map(r -> r.section().courseCode()).collect(Collectors.toSet());
-        int sessions = existing.stream().mapToInt(r -> r.section().session()).reduce(0, (a, b) -> a | b);
-        int credits = existing.stream().mapToInt(r -> r.section().credits()).sum();
+        checkEnrollmentFacts(period, targets, existing);
+    }
+
+    public static void checkEnrollmentFacts(RegistrationPeriod period, List<Section> targets, List<? extends EnrollmentView> existing) {
+        var sections = new HashSet<Long>();
+        var courses = new HashSet<String>();
+        int sessions = 0;
+        int credits = 0;
+        for (var row : existing) {
+            sections.add(row.sectionId());
+            courses.add(row.courseCode());
+            sessions |= row.session();
+            credits += row.credits();
+        }
         for (var s : targets) {
             if (!s.term().equals(period.term())) throw sectionError(422, "SECTION_TERM_MISMATCH", "Lớp không thuộc đợt đang mở.", s.id());
             if (sections.contains(s.id())) throw sectionError(409, "SECTION_ALREADY_ENROLLED", "Đã đăng ký lớp học phần này.", s.id());

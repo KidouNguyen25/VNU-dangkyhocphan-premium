@@ -22,11 +22,11 @@ public abstract class GenericRepositoryImpl {
     }
 
     protected <T> List<T> query(String sql, RowMapper<T> mapper, Object... args) {
-        return timer.measured(() -> jdbc.query(sql, mapper, args));
+        return timer.measured(sql, () -> jdbc.query(sql, mapper, args));
     }
 
     protected int update(String sql, Object... args) {
-        return timer.measured(() -> jdbc.update(sql, args));
+        return timer.measured(sql, () -> jdbc.update(sql, args));
     }
 
     protected <T> Optional<T> first(List<T> rows) {

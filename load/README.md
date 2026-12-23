@@ -13,6 +13,23 @@ Thư mục chứa kịch bản k6, script kiểm thử đồng thời và script
 
 Nhóm dùng k6 vì kịch bản viết bằng JavaScript, máy phát tải tốn ít tài nguyên hơn JMeter và có sẵn ramping VU.
 
+## Kịch bản pha 2
+
+Xem [kết quả và cách tái lập](../docs/phase-2-performance.md). Mặc định mỗi VU dùng một tài khoản riêng và đăng nhập một lần. Các chế độ dùng chung `full_scenario.js` và biến `MODE`.
+
+| MODE | Hành vi |
+|---|---|
+| full | Xem đợt, xem lớp, đăng ký và hủy nếu thành công |
+| login | Chỉ đăng nhập |
+| read | Đọc đợt, danh sách lớp, hồ sơ và lịch sử đăng ký |
+| single / distributed | Một lớp cố định cho mỗi VU / đổi lớp sau mỗi vòng |
+| hot / replay | Tranh lớp 1 / gửi lại cùng payload và key, kiểm tra header và response |
+| batch | Chạy `load/scripts/batch_fixture.sql` trên DB thử nghiệm sau seed, chọn `BATCH_SIZE=3`, `5` hoặc `10` |
+| queue | Chỉ dùng với prototype variant4, đo đến khi có kết quả cuối cùng |
+| d6 | 10.000 tài khoản, một lượt mỗi VU, năm HTTP request kể cả đăng nhập. Nếu đăng ký thất bại, đọc lịch sử thay cho hủy. Kiểm tra số request và iteration thực tế |
+
+Dùng `TOKENS` trỏ đến file JSON cục bộ gồm các chuỗi JWT theo thứ tự tài khoản để bỏ phần đăng nhập khỏi phép đo đăng ký. Không commit token. Với D6, seed trước 10.000 sinh viên và cấp đủ tài nguyên cho máy phát tải. Dùng DB tạm biệt lập, đặt giới hạn request phù hợp với máy phát tải và ghi lại giới hạn trong báo cáo. Kịch bản mặc định tăng 30 giây, giữ 60 giây và giảm 30 giây, có thể đổi bằng `RAMP` và `HOLD`.
+
 ## Chuẩn bị
 
 Cài k6 trên Windows:

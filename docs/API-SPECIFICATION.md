@@ -53,6 +53,8 @@ Phản hồi 200:
 
 Lỗi riêng: 401 `INVALID_CREDENTIALS`; 403 `LOGIN_NOT_OPEN` hoặc `ADMIN_LOGIN_LOCKED`; 429 khi quá 10 lần đăng nhập mỗi phút.
 
+Khi bật giới hạn số đăng nhập đồng thời, yêu cầu chờ quá hạn nhận HTTP 503 `SERVICE_UNAVAILABLE` kèm `Retry-After: 2`. Client chờ ít nhất hai giây và thêm khoảng trễ ngẫu nhiên trước khi thử lại. HTTP 429 vẫn áp dụng riêng cho hạn mức IP hoặc tài khoản.
+
 ### 3.2 `GET /me`
 
 Trả thông tin tài khoản trong JWT.

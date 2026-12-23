@@ -1,0 +1,4 @@
+interface:
+  display_name: "Kaggle Load Test"
+  short_description: "Run and compare VNU load tests via Kaggle API"
+  default_prompt: "Use $kaggle-load-test to benchmark this worktree against its baseline on Kaggle and compare the load metrics."

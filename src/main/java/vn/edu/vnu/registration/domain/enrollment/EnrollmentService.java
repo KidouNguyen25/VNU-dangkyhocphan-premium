@@ -17,7 +17,6 @@ import java.util.*;
 
 import static vn.edu.vnu.registration.domain.GeneralUtil.requestHash;
 import static vn.edu.vnu.registration.domain.GeneralUtil.within;
-import static vn.edu.vnu.registration.domain.enrollment.EnrollmentUtil.checkEnrollment;
 import static vn.edu.vnu.registration.domain.exception.BusinessException.error;
 
 public class EnrollmentService {
@@ -28,6 +27,9 @@ public class EnrollmentService {
     private final TransactionRunner transactionRunner;
     private final IdempotencyService idempotencyService;
     private final Clock clock;
+    private final Options options;
+
+    public record Options(boolean facts, boolean batch, boolean atomicSingle) {}
 
     public EnrollmentService(
             EnrollmentRepository enrollmentRepository,
@@ -38,6 +40,15 @@ public class EnrollmentService {
             IdempotencyService idempotencyService,
             Clock clock
     ) {
+        this(enrollmentRepository, sectionRepository, periodRepository, accountRepository, transactionRunner,
+                idempotencyService, clock, new Options(false, true, false));
+    }
+
+    public EnrollmentService(EnrollmentRepository enrollmentRepository, SectionRepository sectionRepository,
+                             RegistrationPeriodRepository periodRepository, AccountRepository accountRepository,
+                             TransactionRunner transactionRunner, IdempotencyService idempotencyService,
+                             Clock clock, Options options) {
+        this.options = options;
         this.enrollmentRepository = enrollmentRepository;
         this.sectionRepository = sectionRepository;
         this.periodRepository = periodRepository;
@@ -72,12 +83,25 @@ public class EnrollmentService {
 
         return idempotencyService.execute(studentId, key, hash, () -> accountRepository.lockAccount(studentId), () -> {
             var period = requireOpen(periodRepository.currentPeriod());
-            var targets = sectionRepository.lockSections(sorted);
+            var existing = options.facts()
+                    ? enrollmentRepository.enrollmentFacts(studentId, period.term())
+                    : enrollmentRepository.registered(studentId, period.term());
+            // A failed reservation still needs the normal lock and validation for error precedence.
+            var reserved = options.atomicSingle() && sorted.size() == 1
+                    ? sectionRepository.tryReserve(sorted.getFirst()) : Optional.<Section>empty();
+            var targets = reserved.map(List::of).orElseGet(() -> sectionRepository.lockSections(sorted));
             requireOpen(periodRepository.currentPeriod());
             if (targets.size() != sorted.size()) {
                 throw error(404, "SECTION_NOT_FOUND", "Có lớp học phần không tồn tại.");
             }
-            checkEnrollment(period, targets, enrollmentRepository.registered(studentId, period.term()));
+            EnrollmentUtil.checkEnrollmentFacts(period, targets, existing);
+            if (reserved.isPresent()) {
+                var item = enrollmentRepository.insertReserved(studentId, sorted.getFirst());
+                return new Outcome(201, Map.of("items", List.of(item)));
+            }
+            if (options.batch() && sorted.size() > 1) {
+                return new Outcome(201, Map.of("items", enrollmentRepository.enrollBatch(studentId, sorted)));
+            }
             var items = new ArrayList<Enrollment>();
             for (var target : targets) {
                 items.add(enrollmentRepository.enroll(studentId, target.id()));

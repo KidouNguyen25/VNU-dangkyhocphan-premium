@@ -31,12 +31,19 @@ import static vn.edu.vnu.registration.domain.exception.BusinessException.error;
 public class ApiSecurityFilter extends OncePerRequestFilter {
     private static final Logger LOG = LoggerFactory.getLogger(ApiSecurityFilter.class);
     private final TokenGateway tokens;
-    private final MemoryRateLimiter limiter;
+    private final RateLimiter limiter;
     private final ObjectMapper json;
     private final Set<String> healthIps;
     private final QueryTimer repository;
+    private int samplePercent = 1;
 
-    public ApiSecurityFilter(TokenGateway tokens, MemoryRateLimiter limiter, ObjectMapper json, String healthIps, QueryTimer repository) {
+    public ApiSecurityFilter samplePercent(int percent) {
+        if (percent < 0 || percent > 100) throw new IllegalArgumentException("Invalid log sample percentage");
+        this.samplePercent = percent;
+        return this;
+    }
+
+    public ApiSecurityFilter(TokenGateway tokens, RateLimiter limiter, ObjectMapper json, String healthIps, QueryTimer repository) {
         this.tokens = tokens; this.limiter = limiter; this.json = json; this.repository = repository;
         this.healthIps = Arrays.stream(healthIps.split(",")).map(String::trim).filter(s -> !s.isBlank()).map(ApiSecurityFilter::normalizedIp).collect(Collectors.toSet());
     }
@@ -80,8 +87,14 @@ public class ApiSecurityFilter extends OncePerRequestFilter {
         } catch (BusinessException e) {
             writeError(res, e.status(), e.body(), json);
         } finally {
-            LOG.info("requestId={} method={} status={} apiMs={} dbMs={}", requestId, req.getMethod(), res.getStatus(), (System.nanoTime() - start) / 1_000_000, repository.queryMillis());
-            repository.resetTiming();
+            long elapsed = (System.nanoTime() - start) / 1_000_000;
+            int status = res.getStatus();
+            if (status >= 500 || status == 401 || status == 403 || elapsed >= 1000
+                    || (status < 400 && java.util.concurrent.ThreadLocalRandom.current().nextInt(100) < samplePercent)) {
+                LOG.info("requestId={} method={} status={} apiMs={} dbMs={}",
+                        requestId, req.getMethod(), status, elapsed, repository.queryMillis());
+            }
+            repository.finishRequest();
             MDC.remove("requestId");
         }
     }

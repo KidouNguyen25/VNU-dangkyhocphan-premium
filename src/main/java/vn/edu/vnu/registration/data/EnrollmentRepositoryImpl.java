@@ -4,12 +4,15 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import vn.edu.vnu.registration.data.metrics.QueryTimer;
 import vn.edu.vnu.registration.domain.enrollment.model.Cancellation;
 import vn.edu.vnu.registration.domain.enrollment.model.Enrollment;
+import vn.edu.vnu.registration.domain.enrollment.model.EnrollmentFacts;
 import vn.edu.vnu.registration.domain.enrollment.model.Registered;
 import vn.edu.vnu.registration.domain.enrollment.model.Section;
 import vn.edu.vnu.registration.domain.port.EnrollmentRepository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,6 +40,43 @@ public class EnrollmentRepositoryImpl extends GenericRepositoryImpl implements E
             throw sectionError(409, "SECTION_FULL", "Lớp học phần đã đầy.", sectionId);
         }
 
+        return insertReserved(studentId, sectionId);
+    }
+
+    @Override
+    public List<EnrollmentFacts> enrollmentFacts(long studentId, String term) {
+        return query("""
+                SELECT s.id, s.course_code, s.session, c.credits
+                FROM enrollment e JOIN section s ON s.id = e.section_id JOIN course c ON c.code = s.course_code
+                WHERE e.student_id = ? AND e.status = 'ENROLLED' AND s.term = ?
+                """, (rs, row) -> new EnrollmentFacts(rs.getLong(1), rs.getString(2), rs.getInt(3), rs.getInt(4)),
+                studentId, term);
+    }
+
+    // The caller has locked all targets in ascending order and owns the rollback savepoint.
+    @Override
+    public List<Enrollment> enrollBatch(long studentId, List<Long> sortedIds) {
+        Long[] ids = sortedIds.toArray(Long[]::new);
+        var updated = new HashSet<>(query("""
+                UPDATE section SET enrolled_count = enrolled_count + 1
+                WHERE id = ANY(?::bigint[]) AND enrolled_count < capacity RETURNING id
+                """, (rs, row) -> rs.getLong(1), (Object) ids));
+        for (long id : sortedIds) {
+            if (!updated.contains(id)) throw sectionError(409, "SECTION_FULL", "Lớp học phần đã đầy.", id);
+        }
+        var items = query("""
+                INSERT INTO enrollment (student_id, section_id, status)
+                SELECT ?, id, 'ENROLLED' FROM unnest(?::bigint[]) AS requested(id) ORDER BY id
+                RETURNING id, section_id, created_at
+                """, (rs, row) -> new Enrollment(rs.getLong(1), rs.getLong(2), rs.getTimestamp(3).toInstant()),
+                studentId, ids);
+        if (items.size() != ids.length) throw new IllegalStateException("Incomplete enrollment batch");
+        items.sort(Comparator.comparingLong(Enrollment::sectionId));
+        return items;
+    }
+
+    @Override
+    public Enrollment insertReserved(long studentId, long sectionId) {
         return query("INSERT INTO enrollment (student_id, section_id, status) VALUES (?, ?, 'ENROLLED') RETURNING id, section_id, created_at",
                 (rs, row) -> new Enrollment(rs.getLong("id"), rs.getLong("section_id"), rs.getTimestamp("created_at").toInstant()), studentId, sectionId).get(0);
     }

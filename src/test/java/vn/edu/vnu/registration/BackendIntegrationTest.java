@@ -346,6 +346,93 @@ class BackendIntegrationTest {
     }
 
     @Test
+    void oppositeBatchOrdersHaveOneWinnerAndNoPartialWrites() throws Exception {
+        OWNER.execute("UPDATE section SET capacity=1 WHERE id IN (1,2)");
+        var results = concurrent(List.of(() -> enroll(1, "a", 1, 2), () -> enroll(2, "b", 2, 1)));
+        assertThat(results.stream().map(r -> r.getResponse().getStatus()).sorted()).containsExactly(201, 409);
+        for (var r : results) {
+            if (r.getResponse().getStatus() == 201) {
+                assertThat(body(r).at("/items/0/sectionId").asLong()).isEqualTo(1);
+                assertThat(body(r).at("/items/1/sectionId").asLong()).isEqualTo(2);
+            } else code(r, 409, "SECTION_FULL");
+        }
+        assertThat(OWNER.queryForObject("SELECT count(DISTINCT student_id) FROM enrollment", Integer.class)).isOne();
+    }
+
+    @Test
+    void fullSectionStillChecksBusinessErrorsBeforeCapacity() throws Exception {
+        OWNER.execute("UPDATE section SET capacity=1 WHERE id=1");
+        status(enroll(1, "first", 1), 201);
+        code(enroll(1, "again", 1), 409, "SECTION_ALREADY_ENROLLED");
+        status(enroll(2, "other", 3), 201);
+        code(enroll(2, "same", 1), 409, "COURSE_ALREADY_ENROLLED");
+        code(enroll(3, "full", 1), 409, "SECTION_FULL");
+    }
+
+    @Test
+    void periodClosedWhileWaitingForSectionAbortsTransaction() throws Exception {
+        try (var connection = PG.getPostgresDatabase().getConnection();
+             var stmt = connection.createStatement();
+             var worker = Executors.newSingleThreadExecutor()) {
+            connection.setAutoCommit(false);
+            stmt.execute("SELECT id FROM section WHERE id=1 FOR UPDATE");
+            var attempt = worker.submit(() -> enroll(1, "closing", 1));
+            try {
+                org.awaitility.Awaitility.await().atMost(5, TimeUnit.SECONDS).until(() ->
+                        OWNER.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE usename='api_test' AND wait_event_type='Lock'", Integer.class) > 0);
+                OWNER.execute("UPDATE registration_period SET status='CLOSED'");
+            } finally {
+                connection.commit();
+            }
+            code(attempt.get(5, TimeUnit.SECONDS), 403, "REGISTRATION_NOT_OPEN");
+            assertThat(OWNER.queryForObject("SELECT count(*) FROM enrollment", Integer.class)).isZero();
+        }
+    }
+
+    // Opt-in comparison on a disposable database. Reset and cancellation are outside the sample.
+    @Test
+    @org.junit.jupiter.api.condition.EnabledIfSystemProperty(named = "bench", matches = "true")
+    void measureEnrollment() {
+        OWNER.execute("UPDATE registration_period SET credit_limit=30");
+        for (int i = 0; i < 10; i++) {
+            OWNER.update("INSERT INTO course VALUES (?, 'Bench', 1, '')", "B" + i);
+            OWNER.update("INSERT INTO section (id,course_code,term,lecturer,capacity,session) VALUES (?,?,'2026-1','GV',30,?)",
+                    100 + i, "B" + i, 1 << i);
+        }
+        var variants = List.of(new EnrollmentService.Options(false, false, false),
+                new EnrollmentService.Options(true, false, false),
+                new EnrollmentService.Options(true, true, false),
+                new EnrollmentService.Options(true, false, true));
+        for (int size : List.of(1, 3, 5, 10)) {
+            var ids = java.util.stream.LongStream.range(100, 100 + size).boxed().toList();
+            for (int round = 0; round <= 3; round++) {
+                var order = new ArrayList<>(variants);
+                Collections.rotate(order, round);
+                for (var config : order) {
+                    if (size == 1 && config.batch() || size > 1 && config.atomicSingle()) continue;
+                    OWNER.execute("TRUNCATE idempotency_record, enrollment RESTART IDENTITY");
+                    var svc = new EnrollmentService(enrollments, sections, periods, accounts, tx,
+                            new IdempotencyService(idempotency, tx), Clock.fixed(NOW, ZoneOffset.UTC), config);
+                    long[] samples = new long[100];
+                    for (int j = 0; j < samples.length; j++) {
+                        long start = System.nanoTime();
+                        var result = svc.enroll(1, "bench" + j, ids);
+                        samples[j] = System.nanoTime() - start;
+                        assertThat(result.status()).isEqualTo(201);
+                        var rows = OWNER.queryForList("SELECT id FROM enrollment", Long.class);
+                        assertThat(rows).hasSize(size);
+                        for (long id : rows) svc.cancel(1, id);
+                    }
+                    invariants();
+                    Arrays.sort(samples);
+                    System.out.printf(Locale.ROOT, "BENCH,%d,%d,%b,%b,%b,%.3f,%.3f%n", size, round,
+                            config.facts(), config.batch(), config.atomicSingle(), samples[49] / 1e6, samples[94] / 1e6);
+                }
+            }
+        }
+    }
+
+    @Test
     void concurrentLastSeatNeverOversells() throws Exception {
         OWNER.execute("UPDATE section SET capacity=1 WHERE id=1");
         List<Callable<MvcResult>> tasks = new ArrayList<>();

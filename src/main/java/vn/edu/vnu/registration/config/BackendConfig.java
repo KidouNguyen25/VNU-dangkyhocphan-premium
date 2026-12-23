@@ -1,11 +1,13 @@
 package vn.edu.vnu.registration.config;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.micrometer.core.instrument.MeterRegistry;
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -39,8 +41,10 @@ public class BackendConfig {
     public Clock clock() { return Clock.systemUTC(); }
 
     @Bean
-    @ConditionalOnMissingBean
-    public QueryTimer queryTimer() { return new QueryTimer(); }
+    @org.springframework.boot.autoconfigure.condition.ConditionalOnProperty(name = "app.observability.mode", havingValue = "minimal")
+    io.micrometer.observation.ObservationPredicate disableObservations() {
+        return (name, context) -> false;
+    }
 
     @Bean
     public AccountRepository accountRepository(JdbcTemplate jdbc, QueryTimer timer) {
@@ -53,8 +57,8 @@ public class BackendConfig {
     }
 
     @Bean
-    public SectionRepository sectionRepository(JdbcTemplate jdbc, QueryTimer timer) {
-        return new SectionRepositoryImpl(jdbc, timer);
+    public SectionRepository sectionRepository(JdbcTemplate jdbc, QueryTimer timer, SectionCache cache) {
+        return new SectionRepositoryImpl(jdbc, timer, cache);
     }
 
     @Bean
@@ -68,8 +72,9 @@ public class BackendConfig {
     }
 
     @Bean
-    public TransactionRunner transactionRunner(JdbcTemplate jdbc, DataSource ds, QueryTimer timer) {
-        return new TransactionRunnerImpl(jdbc, timer, new TransactionTemplate(new DataSourceTransactionManager(ds)));
+    public TransactionRunner transactionRunner(JdbcTemplate jdbc, DataSource ds, QueryTimer timer, MeterRegistry metrics, SectionCache cache) {
+        var transactions = new TransactionTemplate(new DataSourceTransactionManager(ds));
+        return new TransactionRunnerImpl(jdbc, timer, transactions, metrics, cache);
     }
 
     @Bean
@@ -82,10 +87,14 @@ public class BackendConfig {
             AccountRepository aRepo,
             RegistrationPeriodRepository rRepo,
             ObjectProvider<TokenGateway> tokens,
+            MeterRegistry metrics, QueryTimer timer,
             Clock clock
     ) {
         var encoder = new BCryptPasswordEncoder(10);
-        return new AuthService(aRepo, rRepo, tokens.getIfAvailable(BackendConfig::missingTokenGateway), encoder::matches, encoder.encode(UUID.randomUUID().toString()), clock);
+        var bcrypt = metrics.timer("registration.bcrypt");
+        return new AuthService(aRepo, rRepo, tokens.getIfAvailable(BackendConfig::missingTokenGateway),
+                (password, hash) -> timer.detailed() ? bcrypt.record(() -> encoder.matches(password, hash)) : encoder.matches(password, hash),
+                encoder.encode(UUID.randomUUID().toString()), clock);
     }
 
     @Bean
@@ -96,9 +105,13 @@ public class BackendConfig {
             AccountRepository accountRepo,
             TransactionRunner txRunner,
             IdempotencyService idempotencyService,
+            @Value("${app.enrollment.facts:false}") boolean facts,
+            @Value("${app.enrollment.batch:true}") boolean batch,
+            @Value("${app.enrollment.atomic-single:false}") boolean atomicSingle,
             Clock clock
     ) {
-        return new EnrollmentService(enrollmentRepo, sectionRepo, periodRepo, accountRepo, txRunner, idempotencyService, clock);
+        return new EnrollmentService(enrollmentRepo, sectionRepo, periodRepo, accountRepo, txRunner, idempotencyService, clock,
+                new EnrollmentService.Options(facts, batch, atomicSingle));
     }
 
     @Bean

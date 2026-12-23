@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "VNU Đăng ký học phần",
-    "description": "JSON camelCase; thời gian UTC. JWT HS256, hết hạn sau 60 phút. Chỗ trống chỉ có giá trị tham khảo.",
+    "description": "JSON camelCase; thời gian ISO 8601 UTC. Lỗi có dạng {code, message, details}. Bearer JWT HS256, hết hạn sau 60 phút. Chỗ trống chỉ có giá trị tham khảo.",
     "version": "1.0"
   },
   "servers": [
@@ -163,7 +163,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Period"
+                  "$ref": "#/components/schemas/RegistrationPeriod"
                 }
               }
             }
@@ -487,6 +487,7 @@
           "api-controller"
         ],
         "summary": "Đăng nhập và nhận JWT",
+        "description": "Khi quá tải đăng nhập, HTTP 503 kèm Retry-After tính bằng giây.",
         "operationId": "login",
         "requestBody": {
           "content": {
@@ -1211,7 +1212,7 @@
           "term"
         ]
       },
-      "Period": {
+      "RegistrationPeriod": {
         "type": "object",
         "properties": {
           "term": {
@@ -1340,7 +1341,7 @@
         "type": "object",
         "properties": {
           "registration": {
-            "$ref": "#/components/schemas/Period"
+            "$ref": "#/components/schemas/RegistrationPeriod"
           },
           "serverTime": {
             "type": "string",
