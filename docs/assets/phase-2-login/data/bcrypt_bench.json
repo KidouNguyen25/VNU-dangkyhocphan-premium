@@ -1,0 +1,112 @@
+[
+  {
+    "kind": "env",
+    "cpus": 4,
+    "java": "21.0.12.1"
+  },
+  {
+    "kind": "single",
+    "cost": 8,
+    "ms_per_hash": 31.18
+  },
+  {
+    "kind": "single",
+    "cost": 10,
+    "ms_per_hash": 124.59
+  },
+  {
+    "kind": "single",
+    "cost": 12,
+    "ms_per_hash": 495.21
+  },
+  {
+    "kind": "parallel",
+    "cost": 10,
+    "threads": 1,
+    "hashes": 41,
+    "seconds": 5.1,
+    "hashes_per_s": 8.0,
+    "mean_ms": 124.3,
+    "p95_ms": 125.0
+  },
+  {
+    "kind": "parallel",
+    "cost": 10,
+    "threads": 2,
+    "hashes": 80,
+    "seconds": 5.01,
+    "hashes_per_s": 16.0,
+    "mean_ms": 125.1,
+    "p95_ms": 126.5
+  },
+  {
+    "kind": "parallel",
+    "cost": 10,
+    "threads": 3,
+    "hashes": 107,
+    "seconds": 5.1,
+    "hashes_per_s": 21.0,
+    "mean_ms": 141.2,
+    "p95_ms": 151.3
+  },
+  {
+    "kind": "parallel",
+    "cost": 10,
+    "threads": 4,
+    "hashes": 136,
+    "seconds": 5.14,
+    "hashes_per_s": 26.5,
+    "mean_ms": 150.8,
+    "p95_ms": 153.8
+  },
+  {
+    "kind": "parallel",
+    "cost": 10,
+    "threads": 6,
+    "hashes": 134,
+    "seconds": 5.13,
+    "hashes_per_s": 26.1,
+    "mean_ms": 227.7,
+    "p95_ms": 304.3
+  },
+  {
+    "kind": "parallel",
+    "cost": 10,
+    "threads": 8,
+    "hashes": 137,
+    "seconds": 5.21,
+    "hashes_per_s": 26.3,
+    "mean_ms": 299.4,
+    "p95_ms": 308.2
+  },
+  {
+    "kind": "parallel",
+    "cost": 10,
+    "threads": 16,
+    "hashes": 140,
+    "seconds": 5.36,
+    "hashes_per_s": 26.1,
+    "mean_ms": 595.1,
+    "p95_ms": 692.2
+  },
+  {
+    "kind": "parallel",
+    "cost": 10,
+    "threads": 64,
+    "hashes": 169,
+    "seconds": 6.45,
+    "hashes_per_s": 26.2,
+    "mean_ms": 2160.3,
+    "p95_ms": 2617.0
+  },
+  {
+    "kind": "parallel",
+    "cost": 10,
+    "threads": 200,
+    "hashes": 219,
+    "seconds": 8.32,
+    "hashes_per_s": 26.3,
+    "mean_ms": 4117.6,
+    "p95_ms": 5022.4
+  }
+]

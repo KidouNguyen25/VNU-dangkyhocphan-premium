@@ -1,0 +1,126 @@
+== S2: thông lượng thật (lượt 200 hoàn tất trong 60 s có tải, và trên toàn bộ thời gian chạy)
+sau        20/s  gửi    1201  200    1201  200/s trong 60 s tải  19.9  200/s cả lần chạy  19.7  kéo dài   61 s
+sau        40/s  gửi    2400  200    1294  200/s trong 60 s tải  20.8  200/s cả lần chạy  20.5  kéo dài   63 s
+sau        60/s  gửi    3601  200    1288  200/s trong 60 s tải  20.7  200/s cả lần chạy  20.6  kéo dài   62 s
+sau        80/s  gửi    4801  200    1289  200/s trong 60 s tải  20.8  200/s cả lần chạy  20.6  kéo dài   62 s
+sau       100/s  gửi    6001  200    1285  200/s trong 60 s tải  20.7  200/s cả lần chạy  20.6  kéo dài   62 s
+sau-P2     20/s  gửi    1201  200     964  200/s trong 60 s tải  15.4  200/s cả lần chạy  15.3  kéo dài   63 s
+sau-P2     40/s  gửi    2401  200     964  200/s trong 60 s tải  15.4  200/s cả lần chạy  15.3  kéo dài   63 s
+sau-P2     60/s  gửi    3601  200     956  200/s trong 60 s tải  15.3  200/s cả lần chạy  15.2  kéo dài   63 s
+sau-P2     80/s  gửi    4800  200     954  200/s trong 60 s tải  15.3  200/s cả lần chạy  15.3  kéo dài   62 s
+sau-P2    100/s  gửi    6000  200     953  200/s trong 60 s tải  15.3  200/s cả lần chạy  15.2  kéo dài   62 s
+sau-P4     20/s  gửi    1200  200    1200  200/s trong 60 s tải  19.8  200/s cả lần chạy  19.7  kéo dài   61 s
+sau-P4     40/s  gửi    2401  200    1537  200/s trong 60 s tải  24.9  200/s cả lần chạy  24.8  kéo dài   62 s
+sau-P4     60/s  gửi    3600  200    1532  200/s trong 60 s tải  24.8  200/s cả lần chạy  24.5  kéo dài   62 s
+sau-P4     80/s  gửi    4801  200    1545  200/s trong 60 s tải  25.1  200/s cả lần chạy  24.9  kéo dài   62 s
+sau-P4    100/s  gửi    6000  200    1536  200/s trong 60 s tải  24.9  200/s cả lần chạy  24.8  kéo dài   62 s
+truoc      20/s  gửi    1201  200    1201  200/s trong 60 s tải  19.8  200/s cả lần chạy  19.7  kéo dài   61 s
+truoc      40/s  gửi    1914  200    1914  200/s trong 60 s tải  24.1  200/s cả lần chạy  25.7  kéo dài   74 s
+truoc      60/s  gửi    2296  200    2296  200/s trong 60 s tải  24.2  200/s cả lần chạy  25.8  kéo dài   89 s
+truoc      80/s  gửi    2548  200    2548  200/s trong 60 s tải  24.3  200/s cả lần chạy  26.0  kéo dài   98 s
+truoc     100/s  gửi    2804  200    2804  200/s trong 60 s tải  24.3  200/s cả lần chạy  26.0  kéo dài  108 s
+
+== S1: p50/p95 từng endpoint (ms), chỉ lượt thành công; trung bình 2 lần
+truoc    100 VU |    /auth/login    1837/   2708 |      /sections      29/     81 |  /registration      25/     77 |   /enrollments      95/    197 | /enrollments/{      66/    149
+sau      100 VU |    /auth/login    1617/   1790 |      /sections       3/      8 |  /registration       3/      7 |   /enrollments      11/     22 | /enrollments/{       9/     17
+       truoc lỗi/khác 2xx (tổng 2 lần): {}
+       sau lỗi/khác 2xx (tổng 2 lần): {'POST /auth/login 503': 3857}
+truoc    300 VU |    /auth/login    6413/   9974 |      /sections     255/   1428 |  /registration     295/   1959 |   /enrollments     436/   1687 | /enrollments/{     372/   1526
+sau      300 VU |    /auth/login    1663/   1789 |      /sections       2/      6 |  /registration       2/      5 |   /enrollments       9/     18 | /enrollments/{       8/     15
+       truoc lỗi/khác 2xx (tổng 2 lần): {'POST /auth/login 503': 1}
+       sau lỗi/khác 2xx (tổng 2 lần): {'POST /auth/login 503': 37927}
+truoc    500 VU |    /auth/login    8262/  12557 |      /sections    1611/   3499 |  /registration    1594/   3425 |   /enrollments    1795/   3986 | /enrollments/{    1684/   3787
+sau      500 VU |    /auth/login    1749/   1870 |      /sections       2/      7 |  /registration       2/      6 |   /enrollments      10/     22 | /enrollments/{       8/     17
+       truoc lỗi/khác 2xx (tổng 2 lần): {'GET /sections 503': 2, 'POST /auth/login 503': 4}
+       sau lỗi/khác 2xx (tổng 2 lần): {'POST /auth/login 503': 73900}
+truoc   1000 VU |    /auth/login   12168/  19950 |      /sections    4730/  10539 |  /registration    5400/  11530 |   /enrollments    4243/  10670 | /enrollments/{    4076/  11275
+sau     1000 VU |    /auth/login    1955/   2144 |      /sections       3/     12 |  /registration       3/     12 |   /enrollments      12/     30 | /enrollments/{      10/     28
+       truoc lỗi/khác 2xx (tổng 2 lần): {'POST /auth/login 503': 13, 'GET /registration 503': 2, 'GET /sections 503': 8, 'DELETE /enrollments/{id} 500': 3, 'POST /enrollments 500': 5}
+       sau lỗi/khác 2xx (tổng 2 lần): {'POST /auth/login 503': 163218}
+
+== S3: tiến độ có token (số sinh viên có token sau t giây), trung bình 2 lần
+truoc   60s:  1446  120s:  1840  180s:  1840  300s:  1840  400s:  1840  500s:  1840  600s:  1840  700s:  1840
+sau     60s:  1193  120s:  2408  180s:  3655  300s:  6174  400s:  8280  500s: 10000  600s: 10000  700s: 10000
+sau-P4  60s:  1312  120s:  2670  180s:  4181  300s:  7249  400s:  9857  500s: 10000  600s: 10000  700s: 10000
+sau-R1  60s:   594  120s:  1070  180s:  1551  300s:  2538  400s:  3330  500s:  4168  600s:  5008  700s:  6281
+
+== S3: số yêu cầu máy chủ nhận mỗi giây (đỉnh, trung bình) và thời gian chạy
+s3_sau-P4_r1.csv.gz    kéo dài  404 s  yêu cầu/s TB    96.7  đỉnh    235  trạng thái {'503': 29057, '200': 10000}
+s3_sau-P4_r2.csv.gz    kéo dài  410 s  yêu cầu/s TB    97.2  đỉnh    236  trạng thái {'503': 29869, '200': 10000}
+s3_sau-R1_r1.csv.gz    kéo dài  699 s  yêu cầu/s TB  2598.2  đỉnh   7143  trạng thái {'503': 1809847, '200': 6273}
+s3_sau-R1_r2.csv.gz    kéo dài  698 s  yêu cầu/s TB  2307.5  đỉnh   6488  trạng thái {'503': 1604372, '200': 6289}
+s3_sau_r1.csv.gz       kéo dài  480 s  yêu cầu/s TB    92.1  đỉnh    224  trạng thái {'503': 34231, '200': 10000}
+s3_sau_r2.csv.gz       kéo dài  484 s  yêu cầu/s TB    92.1  đỉnh    224  trạng thái {'503': 34567, '200': 10000}
+s3_truoc_r1.csv.gz     kéo dài  756 s  yêu cầu/s TB   150.4  đỉnh    753  trạng thái {'200': 1841, '0': 111852}
+s3_truoc_r2.csv.gz     kéo dài  760 s  yêu cầu/s TB   108.3  đỉnh    510  trạng thái {'200': 1838, '0': 80437}
+
+
+== S3, bản trước: lần gửi ở giây t có được token không (analysis/queue_check.py; t tính từ lần gửi đầu tiên) ==
+s3_truoc_r1.csv.gz requests 113693
+gửi ở giây | số lần gửi | có token | hết 60 s | chờ TB của lượt có token (s)
+  0-5       |    502     |   502    |      0   |  12.2
+  5-10      |    498     |   498    |      0   |  27.0
+ 10-15      |    493     |   493    |      0   |  42.2
+ 15-20      |    536     |   348    |    188   |  54.1
+ 20-25      |    485     |     0    |    485   |   nan
+ 25-30      |    514     |     0    |    514   |   nan
+ 30-35      |    484     |     0    |    484   |   nan
+ 35-40      |    502     |     0    |    502   |   nan
+ 40-45      |    516     |     0    |    516   |   nan
+ 45-50      |    502     |     0    |    502   |   nan
+ 50-55      |    496     |     0    |    496   |   nan
+ 55-60      |    493     |     0    |    493   |   nan
+ 60-65      |    483     |     0    |    483   |   nan
+ 65-70      |    503     |     0    |    503   |   nan
+ 70-75      |    490     |     0    |    490   |   nan
+ 75-80      |    510     |     0    |    510   |   nan
+ 80-85      |    574     |     0    |    574   |   nan
+ 85-90      |    475     |     0    |    475   |   nan
+ 90-95      |    435     |     0    |    435   |   nan
+lượt có token gửi muộn nhất ở giây 19.9
+token nhận trước giây 20: 394
+token nhận trước giây 40: 899
+token nhận trước giây 60: 1385
+token nhận trước giây 70: 1636
+token nhận trước giây 75: 1756
+token nhận trước giây 80: 1841
+token nhận trước giây 90: 1841
+token nhận trước giây 120: 1841
+token nhận trước giây 600: 1841
+token cuối nhận ở giây 79.80910038948059
+số lượt đang chờ trong máy chủ: {5: 568, 10: 921, 15: 1234, 20: 1711, 25: 2083, 30: 2451, 40: 3208, 50: 3967, 60: 4711}
+
+s3_truoc_r2.csv.gz requests 82275
+gửi ở giây | số lần gửi | có token | hết 60 s | chờ TB của lượt có token (s)
+  0-5       |    475     |   475    |      0   |  13.5
+  5-10      |    437     |   437    |      0   |  26.5
+ 10-15      |    550     |   550    |      0   |  40.8
+ 15-20      |    460     |   376    |     84   |  54.6
+ 20-25      |    559     |     0    |    559   |   nan
+ 25-30      |    527     |     0    |    527   |   nan
+ 30-35      |    493     |     0    |    493   |   nan
+ 35-40      |    462     |     0    |    462   |   nan
+ 40-45      |    542     |     0    |    542   |   nan
+ 45-50      |    495     |     0    |    495   |   nan
+ 50-55      |    478     |     0    |    478   |   nan
+ 55-60      |    512     |     0    |    512   |   nan
+ 60-65      |    501     |     0    |    501   |   nan
+ 65-70      |    512     |     0    |    512   |   nan
+ 70-75      |    466     |     0    |    466   |   nan
+ 75-80      |    493     |     0    |    493   |   nan
+ 80-85      |    474     |     0    |    474   |   nan
+ 85-90      |    278     |     0    |    278   |   nan
+ 90-95      |    422     |     0    |    422   |   nan
+lượt có token gửi muộn nhất ở giây 19.8
+token nhận trước giây 20: 348
+token nhận trước giây 40: 847
+token nhận trước giây 60: 1365
+token nhận trước giây 70: 1606
+token nhận trước giây 75: 1745
+token nhận trước giây 80: 1838
+token nhận trước giây 90: 1838
+token nhận trước giây 120: 1838
+token nhận trước giây 600: 1838
+token cuối nhận ở giây 79.72350001335144
+số lượt đang chờ trong máy chủ: {5: 572, 10: 879, 15: 1317, 20: 1688, 25: 2090, 30: 2496, 40: 3207, 50: 3956, 60: 4726}
+

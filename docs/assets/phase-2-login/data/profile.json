@@ -1,0 +1,100 @@
+[
+  {
+    "variant": "truoc",
+    "vus": 500,
+    "samples": 2537,
+    "bcrypt_samples": 2414,
+    "bcrypt_share_pct": 95.2,
+    "top_frames": [
+      {
+        "frame": "org/springframework/security/crypto/bcrypt/BCrypt.key",
+        "pct": 94.3
+      },
+      {
+        "frame": "org/springframework/security/crypto/bcrypt/BCrypt.encipher",
+        "pct": 0.7
+      },
+      {
+        "frame": "org/springframework/security/crypto/bcrypt/BCrypt.crypt_raw",
+        "pct": 0.1
+      },
+      {
+        "frame": "sun/security/provider/SHA2.implCompress0",
+        "pct": 0.1
+      },
+      {
+        "frame": "java/util/HashMap$HashIterator.nextNode",
+        "pct": 0.1
+      },
+      {
+        "frame": "java/util/concurrent/ConcurrentHashMap.get",
+        "pct": 0.1
+      },
+      {
+        "frame": "org/apache/coyote/http11/Http11Processor.prepareRequest",
+        "pct": 0.0
+      },
+      {
+        "frame": "org/springframework/security/crypto/bcrypt/BCrypt.streamtoword",
+        "pct": 0.0
+      },
+      {
+        "frame": "com/nimbusds/jose/util/Base64Codec.encodeToString",
+        "pct": 0.0
+      },
+      {
+        "frame": "org/springframework/boot/loader/zip/ZipString.matches",
+        "pct": 0.0
+      }
+    ]
+  },
+  {
+    "variant": "sau",
+    "vus": 500,
+    "samples": 27731,
+    "bcrypt_samples": 26523,
+    "bcrypt_share_pct": 95.6,
+    "top_frames": [
+      {
+        "frame": "org/springframework/security/crypto/bcrypt/BCrypt.key",
+        "pct": 95.1
+      },
+      {
+        "frame": "org/springframework/security/crypto/bcrypt/BCrypt.encipher",
+        "pct": 0.5
+      },
+      {
+        "frame": "java/util/HashMap.getNode",
+        "pct": 0.1
+      },
+      {
+        "frame": "java/lang/String.hashCode",
+        "pct": 0.1
+      },
+      {
+        "frame": "java/util/concurrent/ConcurrentHashMap.get",
+        "pct": 0.1
+      },
+      {
+        "frame": "java/util/HashMap.putVal",
+        "pct": 0.1
+      },
+      {
+        "frame": "java/lang/StringLatin1.regionMatchesCI",
+        "pct": 0.1
+      },
+      {
+        "frame": "jdk/internal/util/ArraysSupport.mismatch",
+        "pct": 0.1
+      },
+      {
+        "frame": "org/springframework/security/crypto/bcrypt/BCrypt.crypt_raw",
+        "pct": 0.1
+      },
+      {
+        "frame": "java/util/regex/Pattern.lambda$negate$7",
+        "pct": 0.1
+      }
+    ]
+  }
+]

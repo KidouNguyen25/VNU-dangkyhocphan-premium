@@ -44,12 +44,14 @@ import static vn.edu.vnu.registration.domain.exception.BusinessException.error;
 })
 public class ApiController {
     private final RegistrationService service;
+    private final LoginGate loginGate;
     private final RateLimiter limiter;
     private final LoginAdmissionController admission;
     private final ObjectMapper json;
     private final Clock clock;
 
-    public ApiController(RegistrationService service, RateLimiter limiter, ObjectMapper json, Clock clock, LoginAdmissionController admission) {
+    public ApiController(RegistrationService service, RateLimiter limiter, ObjectMapper json, Clock clock, LoginAdmissionController admission, LoginGate loginGate) {
+        this.loginGate = loginGate;
         this.admission = admission;
         this.service = service; this.limiter = limiter; this.json = json; this.clock = clock;
     }
@@ -57,14 +59,18 @@ public class ApiController {
     @PostMapping("/auth/login")
     @ApiResponse(responseCode = "200", content = @Content(schema = @Schema(implementation = Token.class)))
     @Operation(summary = "Đăng nhập và nhận JWT", description = "Khi quá tải đăng nhập, HTTP 503 kèm Retry-After tính bằng giây.")
+    @ApiResponse(responseCode = "503", description = "BCRYPT_BUSY / LOGIN_BUSY: đang có quá nhiều lượt đăng nhập, gửi lại sau số giây trong header Retry-After; AUTH_NOT_CONFIGURED / SERVICE_UNAVAILABLE", content = @Content(schema = @Schema(implementation = ErrorBody.class)))
     public Token login(
             @Valid
             @RequestBody
             LoginRequest request
     ) {
-        limiter.login(request.code());
-        if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) throw error(400, "VALIDATION_ERROR", "Mật khẩu không được dài hơn 72 byte UTF-8.");
-        return admission.execute(() -> service.login(request.code(), request.password()));
+        // Xin suất trước giới hạn theo mã: lượt bị 503 chưa kiểm mật khẩu nên không tính vào hạn mức.
+        try (var permit = loginGate.enter()) {
+            limiter.login(request.code());
+            if (request.password().getBytes(StandardCharsets.UTF_8).length > 72) throw error(400, "VALIDATION_ERROR", "Mật khẩu không được dài hơn 72 byte UTF-8.");
+            return admission.execute(() -> service.login(request.code(), request.password()));
+        }
     }
 
     @GetMapping("/me")
