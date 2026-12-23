@@ -19,6 +19,7 @@ import vn.edu.vnu.registration.data.*;
 import vn.edu.vnu.registration.data.metrics.QueryTimer;
 import vn.edu.vnu.registration.domain.RegistrationService;
 import vn.edu.vnu.registration.domain.auth.AuthService;
+import vn.edu.vnu.registration.domain.auth.BoundedPasswordVerifier;
 import vn.edu.vnu.registration.domain.auth.RegistrationPeriodService;
 import vn.edu.vnu.registration.domain.auth.model.Identity;
 import vn.edu.vnu.registration.domain.auth.model.Token;
@@ -30,6 +31,7 @@ import vn.edu.vnu.registration.domain.port.*;
 
 import javax.sql.DataSource;
 import java.time.Clock;
+import java.time.Duration;
 import java.util.UUID;
 
 import static vn.edu.vnu.registration.domain.exception.BusinessException.error;
@@ -88,13 +90,17 @@ public class BackendConfig {
             RegistrationPeriodRepository rRepo,
             ObjectProvider<TokenGateway> tokens,
             MeterRegistry metrics, QueryTimer timer,
-            Clock clock
+            Clock clock,
+            @Value("${app.auth.bcrypt.enabled:true}") boolean enabled,
+            @Value("${app.auth.bcrypt.max-concurrent:8}") int concurrency,
+            @Value("${app.auth.bcrypt.queue-capacity:16}") int queueCapacity,
+            @Value("${app.auth.bcrypt.max-wait:200ms}") Duration maxWait
     ) {
         var encoder = new BCryptPasswordEncoder(10);
         var bcrypt = metrics.timer("registration.bcrypt");
-        return new AuthService(aRepo, rRepo, tokens.getIfAvailable(BackendConfig::missingTokenGateway),
-                (password, hash) -> timer.detailed() ? bcrypt.record(() -> encoder.matches(password, hash)) : encoder.matches(password, hash),
-                encoder.encode(UUID.randomUUID().toString()), clock);
+        PasswordVerifier verifier = (password, hash) -> timer.detailed() ? bcrypt.record(() -> encoder.matches(password, hash)) : encoder.matches(password, hash);
+        if (enabled) verifier = new BoundedPasswordVerifier(verifier, concurrency, queueCapacity, maxWait.toMillis());
+        return new AuthService(aRepo, rRepo, tokens.getIfAvailable(BackendConfig::missingTokenGateway), verifier, encoder.encode(UUID.randomUUID().toString()), clock);
     }
 
     @Bean

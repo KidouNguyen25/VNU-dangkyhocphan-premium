@@ -35,6 +35,12 @@ app:
     enabled: ${LOGIN_ADMISSION_ENABLED:false}
     max-concurrent: ${LOGIN_MAX_CONCURRENT:3}
     acquire-timeout-ms: ${LOGIN_ACQUIRE_TIMEOUT_MS:100}
+  auth:
+    bcrypt:
+      enabled: ${AUTH_BCRYPT_ENABLED:true}
+      max-concurrent: ${AUTH_BCRYPT_MAX_CONCURRENT:8}
+      queue-capacity: ${AUTH_BCRYPT_QUEUE_CAPACITY:16}
+      max-wait: ${AUTH_BCRYPT_MAX_WAIT:200ms}
   jwt:
     secret: ${JWT_SECRET:}
   cors:
